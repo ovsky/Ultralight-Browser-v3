@@ -7,7 +7,7 @@ $Root = Split-Path -Parent $PSScriptRoot
 Set-Location $Root
 
 Write-Host "=== Building Ultralight Browser v$Version (Windows x64, $Config) ===" -ForegroundColor Magenta
-cmake -B build -G "Visual Studio 17 2022" -A x64 -DWEBBROWSER_VERSION=$Version -DULTRALIGHT_SDK_ROOT="$Root\data"
+cmake -B build -G "Visual Studio 17 2022" -A x64 "-DWEBBROWSER_VERSION=$Version" "-DULTRALIGHT_SDK_ROOT=$Root\data"
 cmake --build build --config $Config --parallel
 ctest --test-dir build -C $Config --output-on-failure
 

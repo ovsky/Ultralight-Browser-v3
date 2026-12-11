@@ -13,6 +13,7 @@
 #endif
 
 namespace ulb {
+using namespace ultralight;
 
 namespace {
 std::string ArgToStdString(const ultralight::JSArgs& args, size_t idx) {
@@ -482,7 +483,7 @@ void UI::BindChromeBridge(ultralight::View* view) {
     ulb["getBuildMatrix"] = BindJSCallbackWithRetval(&UI::JS_GetBuildMatrix);
     ulb["buildAction"] = BindJSCallbackWithRetval(&UI::JS_BuildAction);
 
-    global["ulb"] = ulb;
+    global["ulb"] = JSValue(static_cast<JSValueRef>(ulb));
 }
 
 void UI::BindHomepageBridge(ultralight::View* view) {
@@ -496,7 +497,7 @@ void UI::BindHomepageBridge(ultralight::View* view) {
     home["getBookmarks"] = BindJSCallbackWithRetval(&UI::JS_GetBookmarks);
     home["getSettings"] = BindJSCallbackWithRetval(&UI::JS_GetSettings);
     home["updateSetting"] = BindJSCallback(&UI::JS_UpdateSetting);
-    global["ulbHome"] = home;
+    global["ulbHome"] = JSValue(static_cast<JSValueRef>(home));
 }
 
 std::string UI::BuildTabsStateJson() const {
