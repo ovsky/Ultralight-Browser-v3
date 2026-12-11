@@ -1,0 +1,41 @@
+# Build directories
+build/
+build-*/
+out/
+dist/
+_CPack_Packages/
+
+# Local Ultralight SDK binaries (auto-downloaded in CI from base-sdk)
+data/bin/
+data/lib/
+data/include/
+data/inspector/
+ultralight-sdk-*.7z
+*.7z
+
+# Runtime user data
+data/history.json
+data/settings.json
+data/session.json
+data/bookmarks.json
+data/passwords.vault
+data/workspaces.json
+data/extensions_state.json
+data/screenshots/
+*.log
+
+# Android build artifacts
+android/.gradle/
+android/app/build/
+android/build/
+android/local.properties
+
+# IDE / OS
+.vs/
+.vscode/ipch/
+*.user
+*.suo
+*.pdb
+*.ilk
+.DS_Store
+Thumbs.db
