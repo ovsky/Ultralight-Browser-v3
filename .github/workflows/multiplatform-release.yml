@@ -155,7 +155,7 @@ jobs:
   build-macos-arm64:
     name: 2e. Build macOS ARM64 (.tar.gz)
     needs: [test-gate]
-    runs-on: macos-14
+    runs-on: macos-15
     steps:
       - uses: actions/checkout@v4
       - name: Download Ultralight macOS ARM64 SDK
