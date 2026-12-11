@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Ultralight Browser Chrome</title>
+<link rel="stylesheet" href="../css/ui.css" />
+</head>
+<body>
+  <div id="chrome-shell">
+    <!-- Row 1: Brand + Workspaces + Tabs + Window Controls -->
+    <div class="title-row">
+      <div class="brand-mark" id="btn-home" title="Ultralight Browser Home">
+        <span style="color:var(--accent-bright)">⚡</span>
+        <span class="hide-mobile">Ultralight Browser</span>
+      </div>
+
+      <div class="ws-strip" id="ws-strip" title="Workspaces"></div>
+
+      <button class="icon-btn hide-mobile" id="btn-ai-group" title="AI Auto-Group Tabs into Workspaces">✦</button>
+
+      <div class="tabs-strip" id="tabs-strip"></div>
+
+      <button class="icon-btn" id="btn-new-tab" title="New Tab (Ctrl+T)">+</button>
+
+      <div class="drag-spacer" id="drag-region" title="Drag Window"></div>
+
+      <div class="win-controls">
+        <button class="win-btn" id="win-min" title="Minimize">─</button>
+        <button class="win-btn" id="win-max" title="Maximize / Restore">▢</button>
+        <button class="win-btn close" id="win-close" title="Close">✕</button>
+      </div>
+    </div>
+
+    <!-- Row 2: Navigation + Smart Omnibox + Power Toolbar -->
+    <div class="nav-row">
+      <button class="icon-btn" id="btn-back" title="Back">←</button>
+      <button class="icon-btn" id="btn-fwd" title="Forward">→</button>
+      <button class="icon-btn" id="btn-reload" title="Reload">↻</button>
+
+      <div class="omnibox-wrap">
+        <span id="omni-lock" style="font-size:13px;color:var(--ok)">🔒</span>
+        <input id="address-input" type="text" placeholder="Search Google, type URL, math (=42*8), or !gh / !yt..." autocomplete="off" />
+        <button class="icon-btn" id="btn-bookmark" title="Bookmark this page" style="height:26px;min-width:26px">☆</button>
+        <span class="perf-pill" id="perf-pill" title="Click to hibernate inactive tabs">⚡ -- MB</span>
+      </div>
+
+      <button class="icon-btn" id="btn-split" title="Toggle Split View (Side-by-side / Top-Bottom on Portrait)">◫</button>
+      <button class="icon-btn" id="btn-privacy" title="Privacy Dashboard & Ad Blocker">
+        🛡️ <span class="badge-pill ok" id="blocked-badge">0</span>
+      </button>
+      <button class="icon-btn hide-mobile" id="btn-vpn" title="Built-in VPN Tunnel">
+        🌐 <span id="vpn-label" style="font-size:11px">VPN</span>
+      </button>
+      <button class="icon-btn hide-mobile" id="btn-downloads" title="Downloads">⬇</button>
+      <button class="icon-btn hide-mobile" id="btn-extensions" title="Extensions & Marketplace">🧩</button>
+      <button class="icon-btn" id="btn-copilot" title="AI Copilot (Code & Page Assistant)">✦</button>
+      <button class="icon-btn hide-mobile" id="btn-terminal" title="Integrated Terminal (Ctrl+~)">&gt;_</button>
+      <button class="icon-btn" id="btn-palette" title="Command Palette (Ctrl+Shift+P)">⌘</button>
+      <button class="icon-btn" id="btn-menu" title="Menu & Mobile Layout">☰</button>
+    </div>
+  </div>
+
+  <!-- Live Animated Tab Hover Preview Miniature -->
+  <div id="tab-preview-card" aria-hidden="true">
+    <div class="preview-thumb" id="preview-thumb-bg">
+      <img id="preview-img" class="preview-thumb-img" alt="" style="display:none" />
+      <div style="display:flex;justify-content:space-between;align-items:center;position:relative">
+        <span id="preview-host-pill" style="font-size:10.5px;font-weight:700;padding:2px 8px;border-radius:999px;background:rgba(0,0,0,0.45);color:#e9d5ff">ultralig.ht</span>
+        <span id="preview-drm-pill" class="tab-drm-badge" style="display:none">[DRM]</span>
+      </div>
+      <div class="preview-mock-bars">
+        <div class="mock-bar" style="width:72%"></div>
+        <div class="mock-bar" style="width:94%"></div>
+        <div class="mock-bar" style="width:54%"></div>
+      </div>
+    </div>
+    <div class="preview-body">
+      <div class="preview-title" id="preview-title">Ultralight Browser</div>
+      <div class="preview-url" id="preview-url">file:///pages/homepage.html</div>
+      <div class="preview-summary" id="preview-summary">Pure-GPU zero-Chromium browser tab preview.</div>
+    </div>
+  </div>
+
+  <!-- Expanded Overlay Stage (Dropdowns, Modals, Sidebars, Terminal, Build Window) -->
+  <div id="overlay-stage">
+    <!-- Real-time Omnibox Suggestions -->
+    <div id="omnibox-dropdown"></div>
+
+    <!-- VS Code-Inspired Command Palette -->
+    <div id="modal-palette" class="center-modal">
+      <div class="panel-header" style="margin-bottom:10px">
+        <div class="panel-title">⌘ Command Palette <span class="kbd" id="preset-badge">VS Code Preset</span></div>
+        <button class="btn-ghost" onclick="closeAllOverlays()">Esc</button>
+      </div>
+      <input id="palette-input" class="cmd-input" type="text" placeholder="Type a command... (Hint: type 'build' to open the Multiplatform Build Window)" autocomplete="off" />
+      <div id="palette-list"></div>
+    </div>
+
+    <!-- BUILD WINDOW (Accessible ONLY via typing 'build' in Command Palette!) -->
+    <div id="modal-build" class="center-modal">
+      <div class="panel-header">
+        <div class="panel-title">
+          🚀 Ultralight Browser Build Window
+          <span class="badge-pill" id="build-ver-badge">v3.0.1</span>
+        </div>
+        <div style="display:flex;gap:8px">
+          <button class="btn-accent" id="btn-final-build">⚡ Final Build (All Platforms)</button>
+          <button class="btn-ghost" onclick="closeAllOverlays()">Close</button>
+        </div>
+      </div>
+      <div style="font-size:12.5px;color:var(--muted);margin-bottom:12px" id="build-status-banner">
+        Upgraded from v3.0.0 → <strong style="color:#e9d5ff">v3.0.1</strong>. Download built packages directly or trigger multiplatform builds (Windows x64/ARM64, Linux x64/ARM64, macOS x64/ARM64, Android Universal APK).
+      </div>
+      <div id="build-targets-list"></div>
+    </div>
+
+    <!-- Settings & Keyboard Shortcuts Modal -->
+    <div id="modal-settings" class="center-modal">
+      <div class="panel-header">
+        <div class="panel-title">⚙️ Settings, Themes & Keyboard Shortcuts</div>
+        <button class="btn-ghost" onclick="closeAllOverlays()">Close</button>
+      </div>
+      <div id="settings-body"></div>
+    </div>
+
+    <!-- Automated Extension Permission Approval Prompt -->
+    <div id="modal-permission" class="center-modal" style="width:min(480px,92vw)">
+      <div class="panel-header">
+        <div class="panel-title">🔐 Extension Permission Request</div>
+        <button class="btn-ghost" onclick="closeAllOverlays()">Cancel</button>
+      </div>
+      <div id="perm-body"></div>
+    </div>
+
+    <!-- Floating Rolling Panels -->
+    <div id="panel-privacy" class="floating-panel">
+      <div class="panel-header">
+        <div class="panel-title">🛡️ Privacy Dashboard & Ad Blocker</div>
+        <button class="btn-ghost" onclick="closeAllOverlays()">✕</button>
+      </div>
+      <div id="privacy-body"></div>
+    </div>
+
+    <div id="panel-vpn" class="floating-panel">
+      <div class="panel-header">
+        <div class="panel-title">🌐 Built-In VPN Tunnel</div>
+        <button class="btn-ghost" onclick="closeAllOverlays()">✕</button>
+      </div>
+      <div id="vpn-body"></div>
+    </div>
+
+    <div id="panel-extensions" class="floating-panel" style="width:min(470px,95vw)">
+      <div class="panel-header">
+        <div class="panel-title">🧩 Sandboxed Extensions & Marketplace</div>
+        <button class="btn-ghost" onclick="closeAllOverlays()">✕</button>
+      </div>
+      <div id="extensions-body"></div>
+    </div>
+
+    <div id="panel-downloads" class="floating-panel">
+      <div class="panel-header">
+        <div class="panel-title">⬇ Downloads</div>
+        <button class="btn-ghost" onclick="closeAllOverlays()">✕</button>
+      </div>
+      <div id="downloads-body"></div>
+    </div>
+
+    <div id="panel-copilot" class="floating-panel" style="width:min(450px,95vw)">
+      <div class="panel-header">
+        <div class="panel-title">✦ Ultralight AI Copilot</div>
+        <button class="btn-ghost" onclick="closeAllOverlays()">✕</button>
+      </div>
+      <div style="display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap">
+        <button class="btn-ghost" onclick="askCopilotQuick('summarize')">Summarize Page</button>
+        <button class="btn-ghost" onclick="askCopilotQuick('refactor')">Refactor Code</button>
+        <button class="btn-ghost" onclick="ulb.aiAutoGroupTabs();closeAllOverlays()">Auto-Group Tabs</button>
+      </div>
+      <div id="copilot-log" style="max-height:280px;overflow-y:auto;font-size:12.5px;line-height:1.5;margin-bottom:10px;user-select:text"></div>
+      <form id="copilot-form" style="display:flex;gap:6px">
+        <input id="copilot-input" class="cmd-input" style="margin:0;padding:9px 11px;font-size:13px" placeholder="Ask Copilot to write/refactor code or explain this page..." />
+        <button class="btn-accent" type="submit">Send</button>
+      </form>
+    </div>
+
+    <div id="panel-menu" class="floating-panel" style="width:min(310px,92vw)">
+      <div class="panel-header">
+        <div class="panel-title">☰ Ultralight Browser v3.0.1</div>
+        <button class="btn-ghost" onclick="closeAllOverlays()">✕</button>
+      </div>
+      <div id="menu-items"></div>
+    </div>
+
+    <!-- Integrated Native Terminal Panel -->
+    <div id="panel-terminal">
+      <div class="panel-header" style="padding:10px 14px;margin:0">
+        <div class="panel-title">&gt;_ Integrated Native Terminal <span class="kbd" id="term-cwd">~</span></div>
+        <div style="display:flex;gap:6px">
+          <button class="btn-ghost" onclick="document.getElementById('term-output').textContent=''">Clear</button>
+          <button class="btn-ghost" onclick="closeAllOverlays()">✕</button>
+        </div>
+      </div>
+      <div class="term-output" id="term-output">Ultralight Browser v3.0.1 Integrated Terminal — Type 'help', 'sysinfo', or any shell command.
+</div>
+      <form class="term-input-row" id="term-form">
+        <span style="color:var(--accent-bright);font-weight:800">❯</span>
+        <input id="term-input" type="text" placeholder="Run PowerShell / bash command (e.g., sysinfo, git status)..." autocomplete="off" />
+        <button class="btn-accent" type="submit">Run</button>
+      </form>
+    </div>
+  </div>
+
+  <script src="../js/ui.js"></script>
+</body>
+</html>
