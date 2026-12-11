@@ -1,0 +1,55 @@
+name: CI - Code Test & Debug Gate
+
+on:
+  push:
+    branches: [main, develop, "feat/**", "fix/**", "release/**"]
+  pull_request:
+    branches: [main, develop]
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  core-test-debug:
+    name: Test & Debug (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-2022, ubuntu-latest, macos-14]
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Configure CMake (Debug)
+        run: cmake -B build-debug -DCMAKE_BUILD_TYPE=Debug -DBUILD_BROWSER_TESTS=ON
+
+      - name: Build Core & Unit Tests (Debug)
+        run: cmake --build build-debug --config Debug --target UltralightCoreTests --parallel
+
+      - name: Run CTest Unit Tests (Debug)
+        run: ctest --test-dir build-debug -C Debug --output-on-failure --verbose
+
+      - name: Verify Core Assets & Manifest Integrity
+        shell: bash
+        run: |
+          test -f VERSION
+          test -f assets/pages/ui.html
+          test -f assets/pages/homepage.html
+          test -f assets/css/ui.css
+          test -f assets/js/ui.js
+          test -f android/app/build.gradle
+          echo "All core browser assets and version $(cat VERSION) verified."
+
+  auto-merge-pr:
+    name: Auto-Accept PR After Tests Pass
+    needs: [core-test-debug]
+    if: github.event_name == 'pull_request' && (github.base_ref == 'develop' || github.base_ref == 'main')
+    runs-on: ubuntu-latest
+    steps:
+      - name: Merge verified Pull Request
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh pr merge "${{ github.event.pull_request.number }}" --repo "${{ github.repository }}" --merge --auto || true
