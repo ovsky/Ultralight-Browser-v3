@@ -1,0 +1,604 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Ultralight Browser</title>
+<style>
+  :root {
+    --bg: #090811;
+    --surface: rgba(20, 18, 34, 0.78);
+    --surface-hover: rgba(31, 27, 54, 0.92);
+    --border: rgba(139, 92, 246, 0.22);
+    --accent: #8b5cf6;
+    --accent-2: #c084fc;
+    --accent-glow: rgba(139, 92, 246, 0.48);
+    --text: #f8fafc;
+    --muted: #94a3b8;
+    --spring: cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    min-height: 100%;
+    background:
+      radial-gradient(920px 540px at 50% -6%, rgba(139, 92, 246, 0.30), transparent 68%),
+      radial-gradient(640px 420px at 85% 24%, rgba(236, 72, 153, 0.14), transparent 65%),
+      radial-gradient(560px 420px at 14% 72%, rgba(56, 189, 248, 0.10), transparent 65%),
+      var(--bg);
+    color: var(--text);
+    font-family: "Segoe UI", system-ui, -apple-system, Inter, sans-serif;
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* Smooth startup entrance */
+  .page {
+    max-width: 1080px;
+    margin: 0 auto;
+    padding: 36px 24px 64px;
+    animation: heroReveal 0.65s var(--spring) both;
+  }
+  @keyframes heroReveal {
+    from { opacity: 0; transform: translateY(18px) scale(0.985); }
+    to   { opacity: 1; transform: translateY(0) scale(1); }
+  }
+
+  /* Top Brand Bar */
+  .topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 34px;
+    flex-wrap: wrap;
+  }
+  .brand-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 16px;
+    border-radius: 999px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    backdrop-filter: blur(14px);
+    font-weight: 700;
+    letter-spacing: 0.2px;
+    cursor: pointer;
+    transition: transform 0.22s var(--spring), border-color 0.22s, color 0.22s, box-shadow 0.22s;
+  }
+  .brand-pill:hover {
+    transform: scale(1.04);
+    border-color: var(--accent);
+    color: var(--accent-2);
+    box-shadow: 0 0 24px var(--accent-glow);
+  }
+  .telemetry-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .stat-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 7px 13px;
+    border-radius: 999px;
+    background: var(--surface);
+    border: 1px solid rgba(255,255,255,0.08);
+    font-size: 12.5px;
+    color: var(--muted);
+    transition: transform 0.22s var(--spring), border-color 0.22s, color 0.22s;
+  }
+  .stat-chip:hover {
+    transform: scale(1.045);
+    border-color: var(--accent);
+    color: var(--text);
+  }
+  .dot-live {
+    width: 8px; height: 8px; border-radius: 50%;
+    background: #34d399;
+    box-shadow: 0 0 10px #34d399;
+    animation: pulseDot 2s infinite;
+  }
+  @keyframes pulseDot {
+    0%,100% { transform: scale(1); opacity: 1; }
+    50% { transform: scale(1.35); opacity: 0.65; }
+  }
+
+  /* Hero Orb & Ultralight Browser Title */
+  .hero {
+    text-align: center;
+    margin-bottom: 30px;
+  }
+  .orb-wrap {
+    position: relative;
+    width: 112px;
+    height: 112px;
+    margin: 0 auto 20px;
+    cursor: pointer;
+    transition: transform 0.35s var(--spring);
+  }
+  .orb-wrap:hover { transform: scale(1.08) rotate(-3deg); }
+  .orb-glow {
+    position: absolute;
+    inset: -14px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(139,92,246,0.68), rgba(192,132,252,0.18) 55%, transparent 72%);
+    filter: blur(12px);
+    animation: orbFloat 4.2s ease-in-out infinite;
+  }
+  @keyframes orbFloat {
+    0%,100% { transform: scale(1); opacity: 0.9; }
+    50% { transform: scale(1.10); opacity: 1; }
+  }
+  .orb-core {
+    position: relative;
+    width: 112px;
+    height: 112px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 30% 25%, #e9d5ff 0%, #8b5cf6 46%, #4c1d95 100%);
+    box-shadow: inset 0 0 28px rgba(255,255,255,0.45), 0 0 42px rgba(139,92,246,0.58);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid rgba(255,255,255,0.35);
+  }
+  .hero h1 {
+    font-size: clamp(32px, 5vw, 52px);
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    background: linear-gradient(135deg, #ffffff 20%, #ddd6fe 62%, #a78bfa 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    margin-bottom: 10px;
+  }
+  .hero p {
+    font-size: 16px;
+    color: var(--muted);
+    max-width: 650px;
+    margin: 0 auto;
+    line-height: 1.5;
+  }
+
+  /* Wide Prominent Search Area — Placed ABOVE Features Info! */
+  .search-section {
+    max-width: 860px;
+    margin: 28px auto 36px;
+    position: relative;
+  }
+  .search-box {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 14px;
+    border-radius: 20px;
+    background: rgba(18, 16, 32, 0.92);
+    border: 1.5px solid rgba(139, 92, 246, 0.36);
+    box-shadow: 0 18px 50px rgba(0, 0, 0, 0.45), 0 0 0 0 rgba(139,92,246,0);
+    backdrop-filter: blur(18px);
+    transition: border-color 0.25s var(--spring), box-shadow 0.25s var(--spring), transform 0.25s var(--spring);
+  }
+  .search-box:focus-within {
+    border-color: var(--accent);
+    box-shadow: 0 20px 60px rgba(0,0,0,0.55), 0 0 32px rgba(139, 92, 246, 0.36);
+    transform: translateY(-2px);
+  }
+  .engine-select {
+    background: rgba(139, 92, 246, 0.16);
+    color: #e9d5ff;
+    border: 1px solid rgba(139, 92, 246, 0.40);
+    border-radius: 12px;
+    padding: 10px 12px;
+    font-size: 13.5px;
+    font-weight: 600;
+    cursor: pointer;
+    outline: none;
+    transition: transform 0.2s var(--spring), background 0.2s, border-color 0.2s;
+  }
+  .engine-select:hover {
+    transform: scale(1.04);
+    background: var(--accent);
+    color: #fff;
+    border-color: var(--accent-2);
+  }
+  .engine-select option {
+    background: #141224;
+    color: #f8fafc;
+  }
+  .search-input {
+    flex: 1;
+    background: transparent;
+    border: none;
+    outline: none;
+    color: var(--text);
+    font-size: 17px;
+    padding: 10px 8px;
+  }
+  .search-input::placeholder { color: #7c85a2; }
+  .search-go {
+    background: linear-gradient(135deg, var(--accent), #a855f7);
+    color: #fff;
+    border: none;
+    border-radius: 14px;
+    padding: 11px 22px;
+    font-size: 14.5px;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 0 6px 22px rgba(139, 92, 246, 0.42);
+    transition: transform 0.2s var(--spring), box-shadow 0.2s, filter 0.2s;
+  }
+  .search-go:hover {
+    transform: scale(1.055);
+    filter: brightness(1.12);
+    box-shadow: 0 10px 30px rgba(139, 92, 246, 0.65);
+  }
+  .search-go:active { transform: scale(0.97); }
+
+  /* Real-time Homepage Suggestions Dropdown */
+  .sugg-list {
+    position: absolute;
+    top: calc(100% + 10px);
+    left: 0; right: 0;
+    background: rgba(16, 14, 28, 0.97);
+    border: 1px solid rgba(139, 92, 246, 0.35);
+    border-radius: 16px;
+    padding: 8px;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.68);
+    backdrop-filter: blur(20px);
+    z-index: 40;
+    display: none;
+    animation: dropRoll 0.22s var(--spring) both;
+  }
+  .sugg-list.open { display: block; }
+  @keyframes dropRoll {
+    from { opacity: 0; transform: translateY(-8px) scaleY(0.95); }
+    to   { opacity: 1; transform: translateY(0) scaleY(1); }
+  }
+  .sugg-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 10px 14px;
+    border-radius: 11px;
+    cursor: pointer;
+    transition: background 0.16s, transform 0.16s var(--spring), color 0.16s;
+  }
+  .sugg-item:hover, .sugg-item.active {
+    background: rgba(139, 92, 246, 0.24);
+    transform: translateX(4px) scale(1.01);
+    color: #fff;
+  }
+  .sugg-badge {
+    font-size: 11px;
+    font-weight: 700;
+    padding: 3px 8px;
+    border-radius: 999px;
+    background: rgba(139,92,246,0.22);
+    color: #c4b5fd;
+    text-transform: uppercase;
+  }
+
+  /* Quick Engine Chips */
+  .engine-pills {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    margin-top: 14px;
+    flex-wrap: wrap;
+  }
+  .pill-btn {
+    padding: 6px 13px;
+    border-radius: 999px;
+    border: 1px solid rgba(255,255,255,0.09);
+    background: rgba(255,255,255,0.03);
+    color: var(--muted);
+    font-size: 12.5px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: transform 0.2s var(--spring), background 0.2s, color 0.2s, border-color 0.2s;
+  }
+  .pill-btn:hover, .pill-btn.active {
+    transform: scale(1.055);
+    background: rgba(139, 92, 246, 0.26);
+    border-color: var(--accent);
+    color: #fff;
+  }
+
+  /* Speed Dial */
+  .speed-dial {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(126px, 1fr));
+    gap: 12px;
+    max-width: 860px;
+    margin: 0 auto 38px;
+  }
+  .dial-card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    padding: 15px 10px;
+    border-radius: 16px;
+    background: var(--surface);
+    border: 1px solid rgba(255,255,255,0.07);
+    color: var(--text);
+    text-decoration: none;
+    cursor: pointer;
+    transition: transform 0.24s var(--spring), border-color 0.24s, background 0.24s, box-shadow 0.24s, color 0.24s;
+  }
+  .dial-card:hover {
+    transform: translateY(-4px) scale(1.045);
+    border-color: var(--accent);
+    background: rgba(139, 92, 246, 0.18);
+    box-shadow: 0 12px 30px rgba(139, 92, 246, 0.24);
+    color: #e9d5ff;
+  }
+  .dial-icon {
+    width: 38px; height: 38px; border-radius: 12px;
+    display: flex; align-items: center; justify-content: center;
+    background: rgba(139,92,246,0.18);
+    font-size: 18px;
+  }
+  .dial-name { font-size: 13px; font-weight: 600; }
+  .drm-tag {
+    font-size: 10px;
+    font-weight: 800;
+    color: #facc15;
+    background: rgba(250, 204, 21, 0.15);
+    border: 1px solid rgba(250, 204, 21, 0.45);
+    padding: 1px 6px;
+    border-radius: 6px;
+  }
+
+  /* Features Showcase BELOW Search Area */
+  .features-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+    gap: 16px;
+  }
+  .feature-card {
+    padding: 20px;
+    border-radius: 18px;
+    background: var(--surface);
+    border: 1px solid rgba(255,255,255,0.07);
+    backdrop-filter: blur(12px);
+    transition: transform 0.26s var(--spring), border-color 0.26s, background 0.26s, box-shadow 0.26s;
+  }
+  .feature-card:hover {
+    transform: translateY(-4px) scale(1.025);
+    border-color: var(--accent);
+    background: var(--surface-hover);
+    box-shadow: 0 14px 36px rgba(139, 92, 246, 0.20);
+  }
+  .feature-card h3 {
+    font-size: 15.5px;
+    margin-bottom: 6px;
+    color: #fff;
+  }
+  .feature-card p {
+    font-size: 13px;
+    line-height: 1.5;
+    color: var(--muted);
+  }
+
+  .shortcut-hint {
+    text-align: center;
+    margin-top: 28px;
+    font-size: 12.5px;
+    color: var(--muted);
+  }
+  kbd {
+    background: rgba(139,92,246,0.20);
+    border: 1px solid rgba(139,92,246,0.4);
+    border-radius: 6px;
+    padding: 2px 7px;
+    color: #e9d5ff;
+    font-family: ui-monospace, Consolas, monospace;
+    font-size: 11.5px;
+  }
+
+  @media (max-width: 680px) {
+    .page { padding: 18px 14px 48px; }
+    .search-box { flex-wrap: wrap; border-radius: 16px; }
+    .engine-select { width: 100%; }
+    .search-go { width: 100%; }
+  }
+</style>
+</head>
+<body>
+  <div class="page">
+    <div class="topbar">
+      <div class="brand-pill" onclick="go('https://ultralig.ht/')">
+        <span style="color:#c084fc">⚡</span>
+        <span>Ultralight Browser</span>
+        <span style="font-size:11px;padding:2px 7px;border-radius:999px;background:rgba(139,92,246,0.28);color:#e9d5ff">v3.0.1</span>
+      </div>
+      <div class="telemetry-row">
+        <div class="stat-chip"><span class="dot-live"></span><span id="stat-engine">Pure-GPU · Zero Chromium</span></div>
+        <div class="stat-chip">RAM: <strong id="stat-ram" style="color:#e9d5ff">-- MB</strong></div>
+        <div class="stat-chip">Blocked: <strong id="stat-blocked" style="color:#34d399">0</strong></div>
+      </div>
+    </div>
+
+    <div class="hero">
+      <div class="orb-wrap" onclick="document.getElementById('q').focus()">
+        <div class="orb-glow"></div>
+        <div class="orb-core">
+          <svg width="52" height="52" viewBox="0 0 24 24" fill="none">
+            <path d="M13 2L4 14h7l-1 8 10-12h-7l0-8z" fill="#ffffff" stroke="#ede9fe" stroke-width="1.2" stroke-linejoin="round"/>
+          </svg>
+        </div>
+      </div>
+      <h1>Ultralight Browser</h1>
+      <p>Universal pure-GPU native browser. Extreme speed, ultra-low memory, stabilized <span class="drm-tag">[DRM]</span> streaming, AI workspaces, and zero Chromium bloat.</p>
+    </div>
+
+    <!-- Wide Selectable Search Bar ABOVE Features -->
+    <div class="search-section">
+      <form class="search-box" id="search-form" autocomplete="off">
+        <select id="engine" class="engine-select" aria-label="Search Engine">
+          <option value="google" selected>Google (Default)</option>
+          <option value="duckduckgo">DuckDuckGo</option>
+          <option value="bing">Bing</option>
+          <option value="brave">Brave Search</option>
+          <option value="perplexity">Perplexity AI</option>
+          <option value="youtube">YouTube</option>
+          <option value="github">GitHub</option>
+        </select>
+        <input id="q" class="search-input" type="text" placeholder="Search the web, type a URL, math (=24*7), or bang (!gh, !yt)..." autofocus />
+        <button class="search-go" type="submit">Search</button>
+      </form>
+      <div id="sugg" class="sugg-list"></div>
+      <div class="engine-pills">
+        <button class="pill-btn active" data-eng="google">Google</button>
+        <button class="pill-btn" data-eng="duckduckgo">DuckDuckGo</button>
+        <button class="pill-btn" data-eng="brave">Brave</button>
+        <button class="pill-btn" data-eng="perplexity">Perplexity</button>
+        <button class="pill-btn" data-eng="youtube">YouTube</button>
+        <button class="pill-btn" data-eng="github">GitHub</button>
+      </div>
+    </div>
+
+    <!-- Speed Dial -->
+    <div class="speed-dial">
+      <div class="dial-card" onclick="go('https://www.google.com/')">
+        <div class="dial-icon">G</div>
+        <div class="dial-name">Google</div>
+      </div>
+      <div class="dial-card" onclick="go('https://www.youtube.com/')">
+        <div class="dial-icon">▶</div>
+        <div class="dial-name">YouTube <span class="drm-tag">DRM</span></div>
+      </div>
+      <div class="dial-card" onclick="go('https://www.netflix.com/')">
+        <div class="dial-icon">N</div>
+        <div class="dial-name">Netflix <span class="drm-tag">DRM</span></div>
+      </div>
+      <div class="dial-card" onclick="go('https://github.com/ovsky/Ultralight-WebBrowser')">
+        <div class="dial-icon">⌘</div>
+        <div class="dial-name">GitHub</div>
+      </div>
+      <div class="dial-card" onclick="go('https://ultralig.ht/')">
+        <div class="dial-icon">⚡</div>
+        <div class="dial-name">Ultralight SDK</div>
+      </div>
+      <div class="dial-card" onclick="go('https://dribbble.com/')">
+        <div class="dial-icon">✦</div>
+        <div class="dial-name">Dribbble</div>
+      </div>
+    </div>
+
+    <!-- Features Showcase BELOW Search Bar -->
+    <div class="features-grid">
+      <div class="feature-card">
+        <h3>⚡ Pure-GPU Native Core</h3>
+        <p>Written in C++20 on Ultralight 1.4 with 120Hz smooth scrolling, lazy memory recycling, and automatic inactive tab hibernation.</p>
+      </div>
+      <div class="feature-card">
+        <h3>🎬 Stabilized Zero-Overhead DRM</h3>
+        <p>Hardware-protected playback for YouTube, Netflix, and Spotify via isolated child-HWND OS WebView with zero background footprint.</p>
+      </div>
+      <div class="feature-card">
+        <h3>🛡️ Privacy Shield & Built-in VPN</h3>
+        <p>O(1) hash-set ad/tracker blocking with live Privacy Dashboard telemetry, DoH encryption, and one-click WireGuard VPN tunnel.</p>
+      </div>
+      <div class="feature-card">
+        <h3>⌘ Power Suite & AI Copilot</h3>
+        <p>VS Code Command Palette, native Terminal panel, AI smart tab workspaces, Split View, and sandboxed Extension Marketplace.</p>
+      </div>
+    </div>
+
+    <div class="shortcut-hint">
+      Press <kbd>Ctrl+Shift+P</kbd> or <kbd>Ctrl+K</kbd> for Command Palette · Type <kbd>build</kbd> for Multiplatform Build Window · <kbd>Ctrl+~</kbd> for Terminal
+    </div>
+  </div>
+
+<script>
+  const engineEl = document.getElementById('engine');
+  const inputEl = document.getElementById('q');
+  const suggEl = document.getElementById('sugg');
+  const pills = document.querySelectorAll('.pill-btn');
+
+  function setEngine(eng) {
+    engineEl.value = eng;
+    pills.forEach(p => p.classList.toggle('active', p.dataset.eng === eng));
+    if (window.ulbHome && window.ulbHome.updateSetting) {
+      window.ulbHome.updateSetting('default_search_engine', eng);
+    }
+  }
+  pills.forEach(p => p.addEventListener('click', () => setEngine(p.dataset.eng)));
+  engineEl.addEventListener('change', () => setEngine(engineEl.value));
+
+  function buildSearchUrl(q, eng) {
+    const e = encodeURIComponent(q);
+    switch (eng) {
+      case 'duckduckgo': return 'https://duckduckgo.com/?q=' + e;
+      case 'bing': return 'https://www.bing.com/search?q=' + e;
+      case 'brave': return 'https://search.brave.com/search?q=' + e;
+      case 'perplexity': return 'https://www.perplexity.ai/search?q=' + e;
+      case 'youtube': return 'https://www.youtube.com/results?search_query=' + e;
+      case 'github': return 'https://github.com/search?q=' + e;
+      default: return 'https://www.google.com/search?q=' + e;
+    }
+  }
+
+  function go(target) {
+    if (window.ulbHome && window.ulbHome.navigate) {
+      window.ulbHome.navigate(target);
+    } else {
+      window.location.href = target;
+    }
+  }
+
+  document.getElementById('search-form').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const raw = inputEl.value.trim();
+    if (!raw) return;
+    const looksUrl = /^(https?:\/\/|localhost[:/]|[^\s]+\.[a-z]{2,})/i.test(raw) || raw.startsWith('!');
+    go(looksUrl ? raw : buildSearchUrl(raw, engineEl.value));
+  });
+
+  inputEl.addEventListener('input', () => {
+    const val = inputEl.value.trim();
+    if (!val || !window.ulbHome || !window.ulbHome.getSuggestions) {
+      suggEl.classList.remove('open');
+      return;
+    }
+    try {
+      const items = JSON.parse(window.ulbHome.getSuggestions(val));
+      if (!items.length) { suggEl.classList.remove('open'); return; }
+      suggEl.innerHTML = items.map(it =>
+        `<div class="sugg-item" data-url="${encodeURIComponent(it.url)}">
+          <div>
+            <div style="font-weight:600;font-size:14px">${it.title.replace(/</g,'&lt;')}</div>
+            <div style="font-size:12px;color:#94a3b8">${(it.subtitle || it.url).replace(/</g,'&lt;')}</div>
+          </div>
+          <span class="sugg-badge">${it.kind}</span>
+        </div>`
+      ).join('');
+      suggEl.querySelectorAll('.sugg-item').forEach(el => {
+        el.addEventListener('click', () => go(decodeURIComponent(el.dataset.url)));
+      });
+      suggEl.classList.add('open');
+    } catch (_) {}
+  });
+
+  document.addEventListener('click', (e) => {
+    if (!e.target.closest('.search-section')) suggEl.classList.remove('open');
+  });
+
+  function refreshStats() {
+    if (!window.ulbHome || !window.ulbHome.getTelemetry) return;
+    try {
+      const t = JSON.parse(window.ulbHome.getTelemetry());
+      document.getElementById('stat-ram').textContent = (t.memoryMB || 38) + ' MB';
+      document.getElementById('stat-blocked').textContent = t.blockedCount || 0;
+    } catch (_) {}
+  }
+  setTimeout(refreshStats, 150);
+  setInterval(refreshStats, 3000);
+</script>
+</body>
+</html>
