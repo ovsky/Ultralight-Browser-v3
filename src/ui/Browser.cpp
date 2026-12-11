@@ -17,13 +17,16 @@ Browser::Browser() {
     ultralight::Settings app_settings;
     app_settings.developer_name = "Ultralight Browser Open Source";
     app_settings.app_name = "UltralightBrowserV3";
+    app_settings.file_system_path = "./assets";
     app_settings.force_cpu_renderer = false;
 
     ultralight::Config config;
+    config.resource_path_prefix = "resources/";
     config.scroll_timer_delay = 1.0 / 120.0; // Silky 120Hz scroll cadence
     config.animation_timer_delay = 1.0 / 120.0;
-    config.recycle_delay = 2.0;              // Aggressive memory reclamation
-    config.memory_cache_size = 32 * 1024 * 1024; // Ultra-lean 32MB cache cap
+    config.recycle_delay = 1.0;              // Aggressive memory reclamation
+    config.memory_cache_size = 16 * 1024 * 1024; // Ultra-lean 16MB cache cap
+    config.page_cache_size = 0;              // Zero hidden DOM page bloat
 
     app_ = ultralight::App::Create(app_settings, config);
 
