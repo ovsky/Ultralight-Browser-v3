@@ -1,6 +1,8 @@
 #include "core/Settings.h"
 #include "core/Utils.h"
 
+#include <algorithm>
+#include <cctype>
 #include <fstream>
 #include <sstream>
 
