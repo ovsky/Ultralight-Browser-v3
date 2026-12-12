@@ -7,9 +7,9 @@ on:
   workflow_dispatch:
     inputs:
       version:
-        description: "Release version (e.g. 3.0.2)"
+        description: "Release version (e.g. 3.0.3)"
         required: false
-        default: "3.0.2"
+        default: "3.0.3"
         type: string
 
 permissions:
@@ -41,7 +41,7 @@ jobs:
           ctest --test-dir build-test --output-on-failure --verbose
 
   build-windows-x64:
-    name: 2a. Build Windows x64 (.exe + .zip)
+    name: 2a. Build Windows x64 (Setup .exe + Portable .zip)
     needs: [test-gate]
     runs-on: windows-2022
     steps:
@@ -51,23 +51,40 @@ jobs:
         run: |
           Invoke-WebRequest -Uri "$env:SDK_BASE_URL/ultralight-free-sdk-1.4.0-win-x64.7z" -OutFile sdk.7z
           7z x -y -odata sdk.7z | Out-Null
+          Get-ChildItem -Recurse data | Where-Object { $_.Name -match 'icudt|cacert|\.dll$' } | Select-Object FullName
       - name: Configure & Build Native Windows x64
         shell: pwsh
         run: |
           $ver = "${{ needs.test-gate.outputs.version }}"
-          cmake -B build -G "Visual Studio 17 2022" -A x64 "-DWEBBROWSER_VERSION=$ver" "-DULTRALIGHT_SDK_ROOT=$PWD/data"
+          cmake -B build -G "Visual Studio 17 2022" -A x64 "-DWEBBROWSER_VERSION=$ver" -DCREATE_INSTALLER=ON "-DULTRALIGHT_SDK_ROOT=$PWD/data"
           cmake --build build --config Release --parallel
           ctest --test-dir build -C Release --output-on-failure
-      - name: Package Portable ZIP & Standalone EXE
+      - name: Package Portable ZIP + Self-Contained NSIS Setup EXE & Verify ICU
         shell: pwsh
         run: |
           $ver = "${{ needs.test-gate.outputs.version }}"
           New-Item -ItemType Directory -Force -Path dist | Out-Null
           Push-Location build
-          cpack -C Release -G ZIP
+          cpack -C Release -G "ZIP;NSIS"
           Pop-Location
-          Copy-Item build\Ultralight-Browser-*.zip dist\
-          Copy-Item build\Release\Ultralight-Browser.exe "dist\Ultralight-Browser-$ver-Windows-x64.exe"
+          $zipFile = Get-ChildItem build\Ultralight-Browser-*.zip | Select-Object -First 1
+          if (-not $zipFile) { throw "Portable ZIP not generated!" }
+          # Strictly verify ICU data + CA certs + all 4 DLLs exist inside the ZIP
+          Add-Type -AssemblyName System.IO.Compression.FileSystem
+          $zf = [System.IO.Compression.ZipFile]::OpenRead($zipFile.FullName)
+          $entries = $zf.Entries | Select-Object -ExpandProperty FullName
+          $zf.Dispose()
+          foreach ($req in @('icudt67l.dat','cacert.pem','AppCore.dll','Ultralight.dll','UltralightCore.dll','WebCore.dll','Ultralight-Browser.exe')) {
+            if (-not ($entries | Where-Object { $_ -like "*$req" })) {
+              throw "FATAL: Required runtime file '$req' is missing from $($zipFile.Name)!"
+            }
+          }
+          Write-Host "Verified all required DLLs, assets, and ICU data inside $($zipFile.Name)!"
+          Copy-Item $zipFile.FullName dist\
+          $setupExe = Get-ChildItem build\Ultralight-Browser-*.exe | Select-Object -First 1
+          if ($setupExe) {
+            Copy-Item $setupExe.FullName "dist\Ultralight-Browser-$ver-Windows-x64-Setup.exe"
+          }
           Get-ChildItem dist
       - uses: actions/upload-artifact@v4
         with:

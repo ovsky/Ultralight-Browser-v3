@@ -31,7 +31,7 @@ void Expect(bool cond, const char* msg) {
 
 void TestUtilsAndOmnibox() {
     using namespace ulb;
-    Expect(std::string(kAppVersion) == "3.0.2", "Version is 3.0.2");
+    Expect(std::string(kAppVersion) == "3.0.3", "Version is 3.0.3");
     Expect(util::ExtractHost("https://www.YouTube.com/watch?v=123") == "youtube.com", "ExtractHost strips scheme and www");
     Expect(util::LooksLikeUrl("ultralig.ht"), "LooksLikeUrl recognizes bare domain");
     Expect(!util::LooksLikeUrl("best native browser 2026"), "LooksLikeUrl rejects natural query");
@@ -91,7 +91,7 @@ void TestDrmExtensionsVpnBuild() {
 
     TerminalRunner term;
     auto res = term.Execute("sysinfo");
-    Expect(res.exit_code == 0 && res.output.find("3.0.2") != std::string::npos, "TerminalRunner built-in sysinfo reports v3.0.2");
+    Expect(res.exit_code == 0 && res.output.find("3.0.3") != std::string::npos, "TerminalRunner built-in sysinfo reports v3.0.3");
 
     // Verify Chrome / Chromium Bookmarks JSON Importer
     auto tmp_bm = std::filesystem::temp_directory_path() / "ulb_test_chrome_bm.tsv";
