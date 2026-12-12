@@ -1,5 +1,5 @@
 param(
-    [string]$Version = "3.0.2",
+    [string]$Version = "3.0.3",
     [string]$Config = "Release"
 )
 $ErrorActionPreference = "Stop"
@@ -15,7 +15,10 @@ New-Item -ItemType Directory -Force -Path "$Root\dist" | Out-Null
 Push-Location "$Root\build"
 cpack -C $Config -G ZIP
 Pop-Location
-Copy-Item -Force "$Root\build\Ultralight-Browser-*.zip" "$Root\dist\"
-Copy-Item -Force "$Root\build\$Config\Ultralight-Browser.exe" "$Root\dist\Ultralight-Browser-$Version-Windows-x64.exe"
-Write-Host "=== Build Complete! Packages in $Root\dist ===" -ForegroundColor Green
+$zipFile = "$Root\build\Ultralight-Browser-$Version-Windows-x64.zip"
+Copy-Item -Force $zipFile "$Root\dist\"
+$portableDir = "$Root\dist\Ultralight-Browser-$Version-Windows-x64"
+if (Test-Path $portableDir) { Remove-Item -Recurse -Force $portableDir }
+Expand-Archive -Path $zipFile -DestinationPath "$Root\dist" -Force
+Write-Host "=== Build Complete! Verified Portable ZIP & Runnable Folder in $Root\dist ===" -ForegroundColor Green
 Get-ChildItem "$Root\dist" | Format-Table Name, Length

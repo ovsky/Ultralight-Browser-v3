@@ -89,7 +89,7 @@ std::string BuildManager::GetBuildMatrixJson() const {
     std::ostringstream o;
     o << "{"
       << "\"version\":\"" << util::EscapeJson(kAppVersion) << "\","
-      << "\"previousVersion\":\"3.0.1\","
+      << "\"previousVersion\":\"3.0.2\","
       << "\"hostPlatform\":\"" << util::EscapeJson(kPlatformId) << "\","
       << "\"repo\":\"" << util::EscapeJson(kRepoSlug) << "\","
       << "\"distDir\":\"" << util::EscapeJson((root_ / "dist").string()) << "\","
