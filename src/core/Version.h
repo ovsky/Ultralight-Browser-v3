@@ -3,7 +3,7 @@
 namespace ulb {
 
 #ifndef ULB_VERSION_STRING
-#define ULB_VERSION_STRING "3.0.1"
+#define ULB_VERSION_STRING "3.0.2"
 #endif
 
 inline constexpr const char* kAppName = "Ultralight Browser";

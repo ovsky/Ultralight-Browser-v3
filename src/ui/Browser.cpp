@@ -22,18 +22,29 @@ Browser::Browser() {
 
     ultralight::Config config;
     config.resource_path_prefix = "resources/";
-    config.scroll_timer_delay = 1.0 / 120.0; // Silky 120Hz scroll cadence
-    config.animation_timer_delay = 1.0 / 120.0;
-    config.recycle_delay = 1.0;              // Aggressive memory reclamation
-    config.memory_cache_size = 16 * 1024 * 1024; // Ultra-lean 16MB cache cap
-    config.page_cache_size = 0;              // Zero hidden DOM page bloat
+    config.font_hinting = ultralight::FontHinting::Normal;
+    config.font_gamma = 1.8;
+    config.scroll_timer_delay = 1.0 / 60.0;     // Stable 60Hz scroll pacing (eliminates wheel jitter)
+    config.animation_timer_delay = 1.0 / 60.0;  // Stable 60Hz animation cadence
+    config.max_update_time = 1.0 / 120.0;       // Fast responsive frame budget
+    config.recycle_delay = 2.0;                 // Fast memory reclamation
+    config.memory_cache_size = 24 * 1024 * 1024;
+    config.page_cache_size = 0;                 // Zero hidden DOM page bloat
+    config.override_ram_size = 256 * 1024 * 1024; // Keep JSC VM heaps compact and ultra-lean
+    config.min_large_heap_size = 4 * 1024 * 1024;
+    config.min_small_heap_size = 512 * 1024;
+    config.user_stylesheet =
+        "::-webkit-scrollbar{width:10px;height:10px;}"
+        "::-webkit-scrollbar-track{background:transparent;}"
+        "::-webkit-scrollbar-thumb{background:rgba(139,92,246,0.38);border-radius:999px;border:2px solid transparent;background-clip:content-box;}"
+        "::-webkit-scrollbar-thumb:hover{background:rgba(139,92,246,0.68);background-clip:content-box;}";
 
     app_ = ultralight::App::Create(app_settings, config);
 
     window_ = ultralight::Window::Create(
         app_->main_monitor(),
-        1280,
-        820,
+        1320,
+        840,
         false,
         ultralight::kWindowFlags_Resizable |
         ultralight::kWindowFlags_Borderless |
@@ -45,7 +56,6 @@ Browser::Browser() {
 #if defined(_WIN32)
     HWND hwnd = static_cast<HWND>(window_->native_handle());
     if (hwnd) {
-        // Deep obsidian native background brush (zero white flash on startup!)
         bg_brush_ = CreateSolidBrush(RGB(11, 10, 18));
         SetClassLongPtrW(hwnd, GCLP_HBRBACKGROUND, reinterpret_cast<LONG_PTR>(bg_brush_));
 
@@ -55,8 +65,7 @@ Browser::Browser() {
         COLORREF obsidian = RGB(11, 10, 18);
         DwmSetWindowAttribute(hwnd, 35, &obsidian, sizeof(obsidian)); // DWMWA_CAPTION_COLOR
 
-        // Windows 11 rounded corners
-        DWORD corner_pref = 2; // DWMWCP_ROUND
+        DWORD corner_pref = 2; // DWMWCP_ROUND on Windows 11
         DwmSetWindowAttribute(hwnd, 33, &corner_pref, sizeof(corner_pref));
 
         HINSTANCE hInst = GetModuleHandleW(nullptr);

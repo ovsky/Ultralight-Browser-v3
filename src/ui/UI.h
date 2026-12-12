@@ -64,6 +64,7 @@ public:
     void OnClose(ultralight::Window* window) override;
     void OnResize(ultralight::Window* window, uint32_t width_px, uint32_t height_px) override;
     bool OnKeyEvent(const ultralight::KeyEvent& evt) override;
+    bool OnScrollEvent(const ultralight::ScrollEvent& evt) override;
 
     // LoadListener
     void OnDOMReady(ultralight::View* caller, uint64_t frame_id, bool is_main_frame, const ultralight::String& url) override;
@@ -100,6 +101,8 @@ private:
     void JS_ToggleSplitView(const ultralight::JSObject&, const ultralight::JSArgs& args);
     void JS_SetChromeExpanded(const ultralight::JSObject&, const ultralight::JSArgs& args);
     void JS_HibernateInactive(const ultralight::JSObject&, const ultralight::JSArgs&);
+    void JS_HibernateTab(const ultralight::JSObject&, const ultralight::JSArgs& args);
+    void JS_OpenChromePanel(const ultralight::JSObject&, const ultralight::JSArgs& args);
 
     ultralight::JSValue JS_GetFullState(const ultralight::JSObject&, const ultralight::JSArgs&);
     ultralight::JSValue JS_GetSuggestions(const ultralight::JSObject&, const ultralight::JSArgs& args);
@@ -130,9 +133,10 @@ private:
     ultralight::JSValue JS_GetExtensions(const ultralight::JSObject&, const ultralight::JSArgs&);
     ultralight::JSValue JS_ExtensionAction(const ultralight::JSObject&, const ultralight::JSArgs& args);
 
-    // Integrated Terminal & AI Copilot
+    // Integrated Terminal & Chromium Importer
     ultralight::JSValue JS_RunTerminal(const ultralight::JSObject&, const ultralight::JSArgs& args);
-    ultralight::JSValue JS_AskCopilot(const ultralight::JSObject&, const ultralight::JSArgs& args);
+    ultralight::JSValue JS_DetectChromiumBrowsers(const ultralight::JSObject&, const ultralight::JSArgs&);
+    ultralight::JSValue JS_ImportChromiumData(const ultralight::JSObject&, const ultralight::JSArgs& args);
 
     // Command Palette "build" -> Build Window
     ultralight::JSValue JS_GetBuildMatrix(const ultralight::JSObject&, const ultralight::JSArgs&);
