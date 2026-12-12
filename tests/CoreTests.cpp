@@ -1,5 +1,6 @@
 #include "core/BookmarkStore.h"
 #include "core/BuildManager.h"
+#include "core/ChromiumImporter.h"
 #include "core/ExtensionManager.h"
 #include "core/OmniboxEngine.h"
 #include "core/Settings.h"
@@ -30,7 +31,7 @@ void Expect(bool cond, const char* msg) {
 
 void TestUtilsAndOmnibox() {
     using namespace ulb;
-    Expect(std::string(kAppVersion) == "3.0.1", "Version is 3.0.1");
+    Expect(std::string(kAppVersion) == "3.0.2", "Version is 3.0.2");
     Expect(util::ExtractHost("https://www.YouTube.com/watch?v=123") == "youtube.com", "ExtractHost strips scheme and www");
     Expect(util::LooksLikeUrl("ultralig.ht"), "LooksLikeUrl recognizes bare domain");
     Expect(!util::LooksLikeUrl("best native browser 2026"), "LooksLikeUrl rejects natural query");
@@ -90,7 +91,24 @@ void TestDrmExtensionsVpnBuild() {
 
     TerminalRunner term;
     auto res = term.Execute("sysinfo");
-    Expect(res.exit_code == 0 && res.output.find("3.0.1") != std::string::npos, "TerminalRunner built-in sysinfo reports v3.0.1");
+    Expect(res.exit_code == 0 && res.output.find("3.0.2") != std::string::npos, "TerminalRunner built-in sysinfo reports v3.0.2");
+
+    // Verify Chrome / Chromium Bookmarks JSON Importer
+    auto tmp_bm = std::filesystem::temp_directory_path() / "ulb_test_chrome_bm.tsv";
+    BookmarkStore bm_store(tmp_bm);
+    const std::string sample_chrome_json = R"({
+      "roots": {
+        "bookmark_bar": {
+          "children": [
+            {"id":"1","name":"Google","type":"url","url":"https://www.google.com/"},
+            {"id":"2","name":"YouTube 4K","type":"url","url":"https://www.youtube.com/"}
+          ]
+        }
+      }
+    })";
+    size_t imported = ChromiumImporter::ParseBookmarksJsonContent(sample_chrome_json, bm_store, "Google Chrome");
+    Expect(imported == 2 && bm_store.IsBookmarked("https://www.google.com/"), "ChromiumImporter parses Chrome Bookmarks JSON cleanly");
+    std::filesystem::remove(tmp_bm);
 }
 
 } // namespace

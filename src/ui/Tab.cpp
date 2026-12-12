@@ -21,7 +21,7 @@ Tab::Tab(UI* ui, uint64_t id, uint32_t width, uint32_t height, int x, int y,
     } else {
         cfg.user_agent = ultralight::String(
             "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
-            "(KHTML, like Gecko) Chrome/134.0.0.0 Safari/537.36 UltralightBrowser/3.0.1");
+            "(KHTML, like Gecko) Chrome/134.0.0.0 Safari/537.36 UltralightBrowser/3.0.2");
     }
 
     auto renderer = ultralight::App::instance()->renderer();
@@ -146,6 +146,25 @@ void Tab::OnFailLoading(ultralight::View*, uint64_t, bool is_main_frame, const u
 void Tab::OnDOMReady(ultralight::View* caller, uint64_t, bool is_main_frame, const ultralight::String& url) {
     if (!is_main_frame || !caller) return;
     std::string u = url.utf8().data();
+
+    // Inject lightweight passive smooth-wheel momentum controller (fixes Ultralight coarse wheel jump)
+    const char* smooth_scroll_js =
+        "(function(){if(window.__ulbSmoothScroll)return;window.__ulbSmoothScroll=1;"
+        "var target=null,velY=0,raf=0;"
+        "function findScrollable(el){while(el&&el!==document.body&&el!==document.documentElement){"
+        "var st=getComputedStyle(el);if((st.overflowY==='auto'||st.overflowY==='scroll')&&el.scrollHeight>el.clientHeight+2)return el;"
+        "el=el.parentElement;}return document.scrollingElement||document.documentElement;}"
+        "function step(){if(!target||Math.abs(velY)<0.4){velY=0;raf=0;return;}"
+        "var d=velY*0.24;target.scrollTop+=d;velY-=d;raf=requestAnimationFrame(step);}"
+        "window.addEventListener('wheel',function(e){"
+        "if(e.defaultPrevented||e.ctrlKey||e.metaKey||Math.abs(e.deltaX)>Math.abs(e.deltaY))return;"
+        "var sc=findScrollable(e.target);if(!sc||sc.scrollHeight<=sc.clientHeight+1)return;"
+        "var dy=e.deltaY;if(e.deltaMode===1)dy*=36;else if(e.deltaMode===2)dy*=window.innerHeight*0.85;"
+        "dy=Math.max(-220,Math.min(220,dy));"
+        "if((dy<0&&sc.scrollTop<=0)||(dy>0&&sc.scrollTop+sc.clientHeight>=sc.scrollHeight-1))return;"
+        "e.preventDefault();target=sc;velY+=dy*0.92;if(!raf)raf=requestAnimationFrame(step);"
+        "},{passive:false});})();";
+    caller->EvaluateScript(smooth_scroll_js);
 
     // Bind lightweight page-side bridge for our custom Ultralight Homepage!
     if (u.find("homepage.html") != std::string::npos) {
