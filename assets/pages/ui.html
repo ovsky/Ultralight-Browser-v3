@@ -3,140 +3,243 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Ultralight Browser Chrome</title>
+<title>Ultralight Browser</title>
 <link rel="stylesheet" href="../css/ui.css" />
 </head>
 <body>
   <div id="chrome-shell">
-    <!-- Row 1: Brand + Workspaces + Tabs + Window Controls -->
-    <div class="title-row">
-      <div class="brand-mark" id="btn-home" title="Ultralight Browser Home">
-        <span style="color:var(--accent-bright)">⚡</span>
-        <span class="hide-mobile">Ultralight Browser</span>
+    <!-- ROW 1: Crisp Micro-Titlebar (28px) -->
+    <div class="micro-titlebar">
+      <div class="tb-left">
+        <div class="tb-brand" id="btn-brand" title="Ultralight Browser Start Page">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none">
+            <circle cx="12" cy="12" r="10" fill="url(#ulOrb)"/>
+            <path d="M13 5L7.5 13h4.2l-.7 6 5.5-8h-4.2L13 5z" fill="#fff"/>
+            <defs><linearGradient id="ulOrb" x1="2" y1="2" x2="22" y2="22"><stop stop-color="#c084fc"/><stop offset="1" stop-color="#6d28d9"/></linearGradient></defs>
+          </svg>
+          <span>Ultralight Browser</span>
+        </div>
+        <span class="tb-sep">·</span>
+        <span class="hide-mobile">Ultralight Core</span>
+        <span class="tb-sep hide-mobile">·</span>
+        <span class="tb-ram" id="perf-pill" title="Click to hibernate inactive tabs">-- MB RAM</span>
       </div>
 
-      <div class="ws-strip" id="ws-strip" title="Workspaces"></div>
+      <div class="tb-drag" id="drag-left"></div>
 
-      <button class="icon-btn hide-mobile" id="btn-ai-group" title="AI Auto-Group Tabs into Workspaces">✦</button>
+      <button class="tb-palette-btn" id="btn-palette" title="Command Palette (Ctrl+Shift+P)">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 3a3 3 0 0 0-3 3v12a3 3 0 0 0 3 3 3 3 0 0 0 3-3 3 3 0 0 0-3-3H6a3 3 0 0 0-3 3 3 3 0 0 0 3 3 3 3 0 0 0 3-3V6a3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3h12a3 3 0 0 0 3-3 3 3 0 0 0-3-3z"/></svg>
+        <span>Command Palette</span>
+        <span class="kbd-mini">Ctrl+Shift+P</span>
+      </button>
 
-      <div class="tabs-strip" id="tabs-strip"></div>
+      <div class="tb-drag" id="drag-right"></div>
 
-      <button class="icon-btn" id="btn-new-tab" title="New Tab (Ctrl+T)">+</button>
-
-      <div class="drag-spacer" id="drag-region" title="Drag Window"></div>
-
-      <div class="win-controls">
-        <button class="win-btn" id="win-min" title="Minimize">─</button>
-        <button class="win-btn" id="win-max" title="Maximize / Restore">▢</button>
-        <button class="win-btn close" id="win-close" title="Close">✕</button>
+      <div class="tb-right">
+        <button class="top-pill" id="btn-split" title="Toggle Split View">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="12" y1="4" x2="12" y2="20"/></svg>
+          <span>Split</span>
+        </button>
+        <button class="win-btn" id="win-min" title="Minimize">
+          <svg width="11" height="11" viewBox="0 0 12 12"><line x1="2" y1="6" x2="10" y2="6" stroke="currentColor" stroke-width="1.3"/></svg>
+        </button>
+        <button class="win-btn" id="win-max" title="Maximize / Restore">
+          <svg width="10" height="10" viewBox="0 0 12 12"><rect x="2" y="2" width="8" height="8" fill="none" stroke="currentColor" stroke-width="1.2"/></svg>
+        </button>
+        <button class="win-btn close" id="win-close" title="Close">
+          <svg width="10" height="10" viewBox="0 0 12 12"><line x1="2" y1="2" x2="10" y2="10" stroke="currentColor" stroke-width="1.3"/><line x1="10" y1="2" x2="2" y2="10" stroke="currentColor" stroke-width="1.3"/></svg>
+        </button>
       </div>
     </div>
 
-    <!-- Row 2: Navigation + Smart Omnibox + Power Toolbar -->
+    <!-- ROW 2: Dedicated Spacious Full-Width Tab Bar (36px) -->
+    <div class="tabbar-row">
+      <div class="tabs-strip" id="tabs-strip"></div>
+      <button class="new-tab-btn" id="btn-new-tab" title="New Tab (Ctrl+T)">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+      </button>
+    </div>
+
+    <!-- ROW 3: Clean Address Bar & Crisp SVG Toolbar (44px — Zero AI/Copilot Icons) -->
     <div class="nav-row">
-      <button class="icon-btn" id="btn-back" title="Back">←</button>
-      <button class="icon-btn" id="btn-fwd" title="Forward">→</button>
-      <button class="icon-btn" id="btn-reload" title="Reload">↻</button>
+      <button class="icon-btn" id="btn-workspaces" title="Workspaces & Tab Groups">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="9" y1="4" x2="9" y2="20"/></svg>
+      </button>
+      <button class="icon-btn" id="btn-back" title="Back">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="M12 19l-7-7 7-7"/></svg>
+      </button>
+      <button class="icon-btn" id="btn-fwd" title="Forward">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M12 5l7 7-7 7"/></svg>
+      </button>
+      <button class="icon-btn" id="btn-reload" title="Reload">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg>
+      </button>
+      <button class="icon-btn" id="btn-home" title="Home">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V20h14V9.5"/></svg>
+      </button>
 
       <div class="omnibox-wrap">
-        <span id="omni-lock" style="font-size:13px;color:var(--ok)">🔒</span>
-        <input id="address-input" type="text" placeholder="Search Google, type URL, math (=42*8), or !gh / !yt..." autocomplete="off" />
-        <button class="icon-btn" id="btn-bookmark" title="Bookmark this page" style="height:26px;min-width:26px">☆</button>
-        <span class="perf-pill" id="perf-pill" title="Click to hibernate inactive tabs">⚡ -- MB</span>
+        <span id="omni-lock" style="display:inline-flex;color:#34d399;flex-shrink:0">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+        </span>
+        <input id="address-input" type="text" placeholder="Search with Google or enter address..." autocomplete="off" />
+        <button class="omni-star" id="btn-bookmark" title="Bookmark this page">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+        </button>
       </div>
 
-      <button class="icon-btn" id="btn-split" title="Toggle Split View (Side-by-side / Top-Bottom on Portrait)">◫</button>
+      <button class="icon-btn hide-mobile" id="btn-import" title="Import from Google Chrome & Chromium Browsers">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M4 19h16"/></svg>
+      </button>
+      <button class="icon-btn hide-mobile" id="btn-extensions" title="Extensions & Marketplace">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
+      </button>
+      <button class="icon-btn hide-mobile" id="btn-downloads" title="Downloads">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+      </button>
       <button class="icon-btn" id="btn-privacy" title="Privacy Dashboard & Ad Blocker">
-        🛡️ <span class="badge-pill ok" id="blocked-badge">0</span>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#60a5fa" stroke-width="1.85" stroke-linejoin="round"><path d="M12 3l7 3v6c0 5-3.2 8.4-7 9.6C8.2 20.4 5 17 5 12V6l7-3z"/></svg>
+        <span class="shield-count" id="blocked-badge">0</span>
       </button>
       <button class="icon-btn hide-mobile" id="btn-vpn" title="Built-in VPN Tunnel">
-        🌐 <span id="vpn-label" style="font-size:11px">VPN</span>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>
+        <span id="vpn-label" style="font-size:11px">VPN</span>
       </button>
-      <button class="icon-btn hide-mobile" id="btn-downloads" title="Downloads">⬇</button>
-      <button class="icon-btn hide-mobile" id="btn-extensions" title="Extensions & Marketplace">🧩</button>
-      <button class="icon-btn" id="btn-copilot" title="AI Copilot (Code & Page Assistant)">✦</button>
-      <button class="icon-btn hide-mobile" id="btn-terminal" title="Integrated Terminal (Ctrl+~)">&gt;_</button>
-      <button class="icon-btn" id="btn-palette" title="Command Palette (Ctrl+Shift+P)">⌘</button>
-      <button class="icon-btn" id="btn-menu" title="Menu & Mobile Layout">☰</button>
+      <button class="icon-btn hide-mobile" id="btn-terminal" title="Integrated Terminal (Ctrl+~)">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg>
+      </button>
+      <button class="icon-btn" id="btn-menu" title="Menu">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg>
+      </button>
     </div>
   </div>
 
-  <!-- Live Animated Tab Hover Preview Miniature -->
+  <!-- Interactive Floating Tab Hover Preview Card (Screenshot 3 Design) -->
   <div id="tab-preview-card" aria-hidden="true">
-    <div class="preview-thumb" id="preview-thumb-bg">
-      <img id="preview-img" class="preview-thumb-img" alt="" style="display:none" />
-      <div style="display:flex;justify-content:space-between;align-items:center;position:relative">
-        <span id="preview-host-pill" style="font-size:10.5px;font-weight:700;padding:2px 8px;border-radius:999px;background:rgba(0,0,0,0.45);color:#e9d5ff">ultralig.ht</span>
-        <span id="preview-drm-pill" class="tab-drm-badge" style="display:none">[DRM]</span>
+    <div class="pv-head">
+      <span id="pv-drm-top" class="tab-drm-badge" style="display:none">[DRM]</span>
+      <span class="pv-head-url" id="pv-url">https://ultralig.ht/</span>
+      <span id="pv-mem" style="font-variant-numeric:tabular-nums">38 MB</span>
+    </div>
+    <div class="pv-stage" id="pv-stage">
+      <div style="display:flex;justify-content:space-between;align-items:center;font-size:10.5px;color:#cbd5e1">
+        <span id="pv-stage-badge" style="font-weight:700">Pure-GPU Surface</span>
+        <span id="pv-stage-fps" style="opacity:0.75">60 FPS</span>
       </div>
-      <div class="preview-mock-bars">
-        <div class="mock-bar" style="width:72%"></div>
-        <div class="mock-bar" style="width:94%"></div>
-        <div class="mock-bar" style="width:54%"></div>
+      <div class="pv-play-orb" id="pv-play-orb" style="display:none">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+      </div>
+      <div id="pv-bars" style="display:flex;flex-direction:column;gap:6px">
+        <div style="height:6px;width:68%;border-radius:4px;background:rgba(255,255,255,0.14)"></div>
+        <div style="height:6px;width:92%;border-radius:4px;background:rgba(255,255,255,0.10)"></div>
+        <div style="height:6px;width:54%;border-radius:4px;background:rgba(255,255,255,0.08)"></div>
+      </div>
+      <div>
+        <div class="pv-progress"><div class="pv-progress-fill"></div></div>
+        <div style="display:flex;justify-content:space-between;font-size:10px;color:#94a3b8;margin-top:5px">
+          <span id="pv-foot-l">Zero-Copy D3D11 Surface</span>
+          <span id="pv-foot-r">Active</span>
+        </div>
       </div>
     </div>
-    <div class="preview-body">
-      <div class="preview-title" id="preview-title">Ultralight Browser</div>
-      <div class="preview-url" id="preview-url">file:///pages/homepage.html</div>
-      <div class="preview-summary" id="preview-summary">Pure-GPU zero-Chromium browser tab preview.</div>
+    <div class="pv-meta">
+      <div class="pv-title" id="pv-title">Ultralight Browser</div>
+      <div class="pv-desc" id="pv-desc">Pure-GPU rendered tab.</div>
+    </div>
+    <div class="pv-actions">
+      <button class="pv-btn primary" id="pv-switch">Switch</button>
+      <div style="display:flex;gap:4px">
+        <button class="pv-btn" id="pv-split">Split</button>
+        <button class="pv-btn" id="pv-sleep">Sleep</button>
+        <button class="pv-btn" id="pv-close" title="Close tab">✕</button>
+      </div>
     </div>
   </div>
 
-  <!-- Expanded Overlay Stage (Dropdowns, Modals, Sidebars, Terminal, Build Window) -->
+  <!-- Overlay Stage (Transparent Backdrop — Active Page Stays Visible Underneath!) -->
   <div id="overlay-stage">
-    <!-- Real-time Omnibox Suggestions -->
     <div id="omnibox-dropdown"></div>
 
-    <!-- VS Code-Inspired Command Palette -->
+    <!-- Command Palette (Ctrl+Shift+P / Ctrl+K) -->
     <div id="modal-palette" class="center-modal">
       <div class="panel-header" style="margin-bottom:10px">
-        <div class="panel-title">⌘ Command Palette <span class="kbd" id="preset-badge">VS Code Preset</span></div>
+        <div class="panel-title">Command Palette <span class="kbd" id="preset-badge">VSCODE</span></div>
         <button class="btn-ghost" onclick="closeAllOverlays()">Esc</button>
       </div>
-      <input id="palette-input" class="cmd-input" type="text" placeholder="Type a command... (Hint: type 'build' to open the Multiplatform Build Window)" autocomplete="off" />
+      <input id="palette-input" class="cmd-input" type="text" placeholder="Type a command... (Hint: type 'build' for Multiplatform Build Window, 'import' for Chrome Import)" autocomplete="off" />
       <div id="palette-list"></div>
     </div>
 
-    <!-- BUILD WINDOW (Accessible ONLY via typing 'build' in Command Palette!) -->
+    <!-- Hidden Build Window (Shown ONLY when typing 'build' in Command Palette) -->
     <div id="modal-build" class="center-modal">
       <div class="panel-header">
         <div class="panel-title">
-          🚀 Ultralight Browser Build Window
-          <span class="badge-pill" id="build-ver-badge">v3.0.1</span>
+          Ultralight Browser Build Window
+          <span class="badge-pill" id="build-ver-badge">v3.0.2</span>
         </div>
         <div style="display:flex;gap:8px">
-          <button class="btn-accent" id="btn-final-build">⚡ Final Build (All Platforms)</button>
+          <button class="btn-accent" id="btn-final-build">Final Build (All Platforms)</button>
           <button class="btn-ghost" onclick="closeAllOverlays()">Close</button>
         </div>
       </div>
       <div style="font-size:12.5px;color:var(--muted);margin-bottom:12px" id="build-status-banner">
-        Upgraded from v3.0.0 → <strong style="color:#e9d5ff">v3.0.1</strong>. Download built packages directly or trigger multiplatform builds (Windows x64/ARM64, Linux x64/ARM64, macOS x64/ARM64, Android Universal APK).
+        Upgraded from v3.0.1 → <strong style="color:#e9d5ff">v3.0.2</strong>. Download built packages directly or trigger multiplatform builds.
       </div>
       <div id="build-targets-list"></div>
     </div>
 
-    <!-- Settings & Keyboard Shortcuts Modal -->
+    <!-- Import from Google Chrome & Chromium Browsers Modal -->
+    <div id="modal-import" class="center-modal">
+      <div class="panel-header">
+        <div class="panel-title">Import Data from Google Chrome &amp; Chromium Browsers</div>
+        <button class="btn-ghost" onclick="closeAllOverlays()">Close</button>
+      </div>
+      <div class="check-row">
+        <strong style="color:#fff">Import:</strong>
+        <label><input type="checkbox" id="imp-bookmarks" checked /> Bookmarks</label>
+        <label><input type="checkbox" id="imp-history" checked /> Browsing History</label>
+        <label><input type="checkbox" id="imp-extensions" checked /> Extensions List</label>
+        <label><input type="checkbox" id="imp-prefs" checked /> Search Preferences</label>
+      </div>
+      <div id="import-status" style="font-size:12.5px;color:var(--muted);margin-bottom:10px"></div>
+      <div id="import-browsers-list"></div>
+      <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:12px">
+        <button class="btn-ghost" onclick="refreshImportModal()">Rescan</button>
+        <button class="btn-accent" onclick="runChromiumImport('all')">Import All Detected Browsers</button>
+      </div>
+    </div>
+
+    <!-- Settings & Shortcuts Modal -->
     <div id="modal-settings" class="center-modal">
       <div class="panel-header">
-        <div class="panel-title">⚙️ Settings, Themes & Keyboard Shortcuts</div>
+        <div class="panel-title">Settings, Themes &amp; Keyboard Shortcuts</div>
         <button class="btn-ghost" onclick="closeAllOverlays()">Close</button>
       </div>
       <div id="settings-body"></div>
     </div>
 
-    <!-- Automated Extension Permission Approval Prompt -->
+    <!-- Extension Permission Prompt -->
     <div id="modal-permission" class="center-modal" style="width:min(480px,92vw)">
       <div class="panel-header">
-        <div class="panel-title">🔐 Extension Permission Request</div>
+        <div class="panel-title">Extension Permission Request</div>
         <button class="btn-ghost" onclick="closeAllOverlays()">Cancel</button>
       </div>
       <div id="perm-body"></div>
     </div>
 
-    <!-- Floating Rolling Panels -->
+    <!-- Left Workspaces Drawer -->
+    <div id="panel-workspaces" class="floating-panel left">
+      <div class="panel-header">
+        <div class="panel-title">Workspaces</div>
+        <button class="btn-ghost" onclick="closeAllOverlays()">✕</button>
+      </div>
+      <div id="workspaces-body"></div>
+    </div>
+
+    <!-- Right Floating Panels -->
     <div id="panel-privacy" class="floating-panel">
       <div class="panel-header">
-        <div class="panel-title">🛡️ Privacy Dashboard & Ad Blocker</div>
+        <div class="panel-title">Privacy Dashboard &amp; Ad Blocker</div>
         <button class="btn-ghost" onclick="closeAllOverlays()">✕</button>
       </div>
       <div id="privacy-body"></div>
@@ -144,15 +247,15 @@
 
     <div id="panel-vpn" class="floating-panel">
       <div class="panel-header">
-        <div class="panel-title">🌐 Built-In VPN Tunnel</div>
+        <div class="panel-title">Built-In VPN Tunnel</div>
         <button class="btn-ghost" onclick="closeAllOverlays()">✕</button>
       </div>
       <div id="vpn-body"></div>
     </div>
 
-    <div id="panel-extensions" class="floating-panel" style="width:min(470px,95vw)">
+    <div id="panel-extensions" class="floating-panel" style="width:min(460px,95vw)">
       <div class="panel-header">
-        <div class="panel-title">🧩 Sandboxed Extensions & Marketplace</div>
+        <div class="panel-title">Sandboxed Extensions &amp; Marketplace</div>
         <button class="btn-ghost" onclick="closeAllOverlays()">✕</button>
       </div>
       <div id="extensions-body"></div>
@@ -160,51 +263,34 @@
 
     <div id="panel-downloads" class="floating-panel">
       <div class="panel-header">
-        <div class="panel-title">⬇ Downloads</div>
+        <div class="panel-title">Downloads</div>
         <button class="btn-ghost" onclick="closeAllOverlays()">✕</button>
       </div>
       <div id="downloads-body"></div>
     </div>
 
-    <div id="panel-copilot" class="floating-panel" style="width:min(450px,95vw)">
-      <div class="panel-header">
-        <div class="panel-title">✦ Ultralight AI Copilot</div>
-        <button class="btn-ghost" onclick="closeAllOverlays()">✕</button>
-      </div>
-      <div style="display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap">
-        <button class="btn-ghost" onclick="askCopilotQuick('summarize')">Summarize Page</button>
-        <button class="btn-ghost" onclick="askCopilotQuick('refactor')">Refactor Code</button>
-        <button class="btn-ghost" onclick="ulb.aiAutoGroupTabs();closeAllOverlays()">Auto-Group Tabs</button>
-      </div>
-      <div id="copilot-log" style="max-height:280px;overflow-y:auto;font-size:12.5px;line-height:1.5;margin-bottom:10px;user-select:text"></div>
-      <form id="copilot-form" style="display:flex;gap:6px">
-        <input id="copilot-input" class="cmd-input" style="margin:0;padding:9px 11px;font-size:13px" placeholder="Ask Copilot to write/refactor code or explain this page..." />
-        <button class="btn-accent" type="submit">Send</button>
-      </form>
-    </div>
-
     <div id="panel-menu" class="floating-panel" style="width:min(310px,92vw)">
       <div class="panel-header">
-        <div class="panel-title">☰ Ultralight Browser v3.0.1</div>
+        <div class="panel-title">Ultralight Browser v3.0.2</div>
         <button class="btn-ghost" onclick="closeAllOverlays()">✕</button>
       </div>
       <div id="menu-items"></div>
     </div>
 
-    <!-- Integrated Native Terminal Panel -->
+    <!-- Integrated Native Terminal -->
     <div id="panel-terminal">
       <div class="panel-header" style="padding:10px 14px;margin:0">
-        <div class="panel-title">&gt;_ Integrated Native Terminal <span class="kbd" id="term-cwd">~</span></div>
+        <div class="panel-title">Integrated Native Terminal <span class="kbd" id="term-cwd">~</span></div>
         <div style="display:flex;gap:6px">
           <button class="btn-ghost" onclick="document.getElementById('term-output').textContent=''">Clear</button>
           <button class="btn-ghost" onclick="closeAllOverlays()">✕</button>
         </div>
       </div>
-      <div class="term-output" id="term-output">Ultralight Browser v3.0.1 Integrated Terminal — Type 'help', 'sysinfo', or any shell command.
+      <div class="term-output" id="term-output">Ultralight Browser v3.0.2 Native Terminal — Type 'help', 'sysinfo', or any shell command.
 </div>
       <form class="term-input-row" id="term-form">
-        <span style="color:var(--accent-bright);font-weight:800">❯</span>
-        <input id="term-input" type="text" placeholder="Run PowerShell / bash command (e.g., sysinfo, git status)..." autocomplete="off" />
+        <span style="color:var(--accent-text);font-weight:700">❯</span>
+        <input id="term-input" type="text" placeholder="Run PowerShell / bash command..." autocomplete="off" />
         <button class="btn-accent" type="submit">Run</button>
       </form>
     </div>

@@ -1,11 +1,11 @@
 cmake_minimum_required(VERSION 3.16)
 
 if(APPLE)
-    project(UltralightBrowser VERSION 3.0.1 LANGUAGES CXX OBJCXX)
+    project(UltralightBrowser VERSION 3.0.2 LANGUAGES CXX OBJCXX)
     set(CMAKE_OBJCXX_STANDARD 20)
     set(CMAKE_OBJCXX_STANDARD_REQUIRED ON)
 else()
-    project(UltralightBrowser VERSION 3.0.1 LANGUAGES CXX)
+    project(UltralightBrowser VERSION 3.0.2 LANGUAGES CXX)
 endif()
 
 set(CMAKE_CXX_STANDARD 20)
@@ -14,7 +14,7 @@ set(CMAKE_CXX_EXTENSIONS OFF)
 
 option(CREATE_INSTALLER "Create a Windows installer via CPack (NSIS)" OFF)
 option(BUILD_BROWSER_TESTS "Build C++ unit tests" ON)
-set(WEBBROWSER_VERSION "3.0.1" CACHE STRING "Version string for Ultralight Browser packages")
+set(WEBBROWSER_VERSION "3.0.2" CACHE STRING "Version string for Ultralight Browser packages")
 
 include(CTest)
 
@@ -39,6 +39,8 @@ set(CORE_SOURCES
     "src/core/WorkspaceManager.cpp"
     "src/core/BookmarkStore.h"
     "src/core/BookmarkStore.cpp"
+    "src/core/ChromiumImporter.h"
+    "src/core/ChromiumImporter.cpp"
     "src/core/ExtensionManager.h"
     "src/core/ExtensionManager.cpp"
     "src/core/TerminalRunner.h"

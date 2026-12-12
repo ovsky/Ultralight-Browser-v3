@@ -1,5 +1,6 @@
 #include "ui/UI.h"
 #include "ui/Tab.h"
+#include "core/ChromiumImporter.h"
 #include "core/Utils.h"
 #include "core/Version.h"
 #include "net/AdBlocker.h"
@@ -89,7 +90,7 @@ UI::~UI() {
 uint32_t UI::ChromeHeightPx() const {
     uint32_t logical_w = static_cast<uint32_t>(window_->width() / std::max(1.0, window_->scale()));
     bool mobile = settings_store_->settings().mobile_layout_forced || logical_w <= 760;
-    uint32_t logical_h = mobile ? 104 : (settings_store_->settings().compact_tabs ? 78 : 90);
+    uint32_t logical_h = mobile ? 112 : (settings_store_->settings().compact_tabs ? 100 : 108);
     return static_cast<uint32_t>(std::round(logical_h * window_->scale()));
 }
 
@@ -307,15 +308,12 @@ void UI::LayoutViews() {
         if (chrome_expanded_) chrome_overlay_->Focus();
     }
 
-    // Hide all content overlays first so only active (and split) show cleanly
+    // Hide inactive overlays; keep active Ultralight tab(s) VISIBLE underneath transparent chrome_overlay_
+    // so hovering tabs or opening dropdowns NEVER blanks or flickers the page!
     drm_manager_->HideAll();
     for (auto& t : tabs_) {
-        if (t->ul_tab) t->ul_tab->Hide();
-    }
-
-    if (chrome_expanded_) {
-        // Keep DRM native HWND hidden while modal/dropdown/palette/build-window is open!
-        return;
+        bool keep_visible = (t->id == active_tab_id_) || (split_view_active_ && t->id == split_tab_id_);
+        if (t->ul_tab && !keep_visible) t->ul_tab->Hide();
     }
 
     bool vertical_split = settings_store_->settings().split_view_vertical || (w < h);
@@ -324,14 +322,19 @@ void UI::LayoutViews() {
         for (auto& t : tabs_) {
             if (t->id != tid) continue;
             if (t->is_drm) {
-                if (auto* dt = drm_manager_->GetTab(tid)) {
-                    dt->Resize(tw, th, x, y);
-                    dt->Show();
+                if (!chrome_expanded_) {
+                    if (auto* dt = drm_manager_->GetTab(tid)) {
+                        dt->Resize(tw, th, x, y);
+                        dt->Show();
+                    }
                 }
             } else if (t->ul_tab) {
                 t->ul_tab->MoveTo(x, y);
                 t->ul_tab->Resize(tw, th);
                 t->ul_tab->Show();
+                if (chrome_expanded_ && chrome_overlay_) {
+                    chrome_overlay_->Focus();
+                }
             }
             break;
         }
@@ -418,6 +421,19 @@ bool UI::OnKeyEvent(const ultralight::KeyEvent& evt) {
     return true;
 }
 
+bool UI::OnScrollEvent(const ultralight::ScrollEvent&) {
+    // Ensure smooth scrolling reaches the active page when no chrome modal is expanded
+    if (!chrome_expanded_ && active_tab_id_ != 0) {
+        for (auto& t : tabs_) {
+            if (t->id == active_tab_id_ && t->ul_tab && !t->is_drm) {
+                t->ul_tab->Show();
+                break;
+            }
+        }
+    }
+    return true;
+}
+
 void UI::OnChangeCursor(ultralight::View*, ultralight::Cursor cursor) {
     if (window_) window_->SetCursor(cursor);
 }
@@ -451,6 +467,8 @@ void UI::BindChromeBridge(ultralight::View* view) {
     ulb["toggleSplitView"] = BindJSCallback(&UI::JS_ToggleSplitView);
     ulb["setChromeExpanded"] = BindJSCallback(&UI::JS_SetChromeExpanded);
     ulb["hibernateInactive"] = BindJSCallback(&UI::JS_HibernateInactive);
+    ulb["hibernateTab"] = BindJSCallback(&UI::JS_HibernateTab);
+    ulb["openChromePanel"] = BindJSCallback(&UI::JS_OpenChromePanel);
 
     ulb["getFullState"] = BindJSCallbackWithRetval(&UI::JS_GetFullState);
     ulb["getSuggestions"] = BindJSCallbackWithRetval(&UI::JS_GetSuggestions);
@@ -478,7 +496,8 @@ void UI::BindChromeBridge(ultralight::View* view) {
     ulb["extensionAction"] = BindJSCallbackWithRetval(&UI::JS_ExtensionAction);
 
     ulb["runTerminal"] = BindJSCallbackWithRetval(&UI::JS_RunTerminal);
-    ulb["askCopilot"] = BindJSCallbackWithRetval(&UI::JS_AskCopilot);
+    ulb["detectChromiumBrowsers"] = BindJSCallbackWithRetval(&UI::JS_DetectChromiumBrowsers);
+    ulb["importChromiumData"] = BindJSCallbackWithRetval(&UI::JS_ImportChromiumData);
 
     ulb["getBuildMatrix"] = BindJSCallbackWithRetval(&UI::JS_GetBuildMatrix);
     ulb["buildAction"] = BindJSCallbackWithRetval(&UI::JS_BuildAction);
@@ -497,6 +516,8 @@ void UI::BindHomepageBridge(ultralight::View* view) {
     home["getBookmarks"] = BindJSCallbackWithRetval(&UI::JS_GetBookmarks);
     home["getSettings"] = BindJSCallbackWithRetval(&UI::JS_GetSettings);
     home["updateSetting"] = BindJSCallback(&UI::JS_UpdateSetting);
+    home["openPanel"] = BindJSCallback(&UI::JS_OpenChromePanel);
+    home["newTab"] = BindJSCallback(&UI::JS_NewTab);
     global["ulbHome"] = JSValue(static_cast<JSValueRef>(home));
 }
 
@@ -668,6 +689,29 @@ void UI::JS_HibernateInactive(const ultralight::JSObject&, const ultralight::JSA
     PushStateToChrome();
 }
 
+void UI::JS_HibernateTab(const ultralight::JSObject&, const ultralight::JSArgs& args) {
+    uint64_t tid = ArgToUint64(args, 0);
+    for (auto& t : tabs_) {
+        if (t->id == tid) {
+            if (t->is_drm) {
+                if (auto* dt = drm_manager_->GetTab(tid)) dt->Suspend();
+            } else if (t->ul_tab) {
+                t->ul_tab->Hibernate();
+            }
+            break;
+        }
+    }
+    PushStateToChrome();
+}
+
+void UI::JS_OpenChromePanel(const ultralight::JSObject&, const ultralight::JSArgs& args) {
+    std::string panel = ArgToStdString(args, 0);
+    if (chrome_overlay_ && chrome_overlay_->view() && !panel.empty()) {
+        std::string js = "window.__openNamedPanel && window.__openNamedPanel('" + util::EscapeJsLiteral(panel) + "');";
+        chrome_overlay_->view()->EvaluateScript(ultralight::String(js.c_str()));
+    }
+}
+
 ultralight::JSValue UI::JS_GetFullState(const ultralight::JSObject&, const ultralight::JSArgs&) {
     return ultralight::JSValue(BuildTabsStateJson().c_str());
 }
@@ -821,49 +865,21 @@ ultralight::JSValue UI::JS_RunTerminal(const ultralight::JSObject&, const ultral
     return ultralight::JSValue(terminal_->ExecuteToJson(cmd).c_str());
 }
 
-ultralight::JSValue UI::JS_AskCopilot(const ultralight::JSObject&, const ultralight::JSArgs& args) {
-    std::string prompt = ArgToStdString(args, 0);
-    std::string mode = args.size() > 1 ? ArgToStdString(args, 1) : "chat";
+ultralight::JSValue UI::JS_DetectChromiumBrowsers(const ultralight::JSObject&, const ultralight::JSArgs&) {
+    return ultralight::JSValue(ChromiumImporter::DetectBrowsersJson().c_str());
+}
 
-    std::string active_url, active_title, active_summary;
-    for (const auto& t : tabs_) {
-        if (t->id == active_tab_id_) {
-            active_url = t->url;
-            active_title = t->title;
-            if (t->ul_tab) active_summary = t->ul_tab->preview_summary();
-            break;
-        }
-    }
+ultralight::JSValue UI::JS_ImportChromiumData(const ultralight::JSObject&, const ultralight::JSArgs& args) {
+    std::string browser_id = args.size() > 0 ? ArgToStdString(args, 0) : "all";
+    ChromiumImportOptions opts;
+    if (args.size() > 1) opts.bookmarks = args[1].ToBoolean();
+    if (args.size() > 2) opts.history = args[2].ToBoolean();
+    if (args.size() > 3) opts.extensions = args[3].ToBoolean();
+    if (args.size() > 4) opts.preferences = args[4].ToBoolean();
 
-    std::ostringstream reply;
-    std::string low = util::ToLower(prompt);
-    if (mode == "summarize" || low.find("summar") != std::string::npos) {
-        reply << "**Page Summary — " << active_title << "**\n"
-              << "URL: `" << active_url << "`\n\n"
-              << (active_summary.empty() ? "Currently viewing an internal or GPU-rendered workspace page." : active_summary)
-              << "\n\n• RAM Usage: " << static_cast<int>(util::GetProcessMemoryMB()) << " MB\n"
-              << "• Trackers Blocked: " << (adblocker_ ? adblocker_->TotalBlocked() : 0);
-    } else if (mode == "refactor" || low.find("refactor") != std::string::npos || low.find("code") != std::string::npos) {
-        reply << "**Refactored Zero-Overhead Snippet**\n```js\n"
-              << "// Optimized pure-GPU friendly helper generated by Ultralight Copilot\n"
-              << "const runOptimized = (items) => {\n"
-              << "  const result = new Array(items.length);\n"
-              << "  for (let i = 0; i < items.length; ++i) result[i] = items[i];\n"
-              << "  return result;\n"
-              << "};\n```\n"
-              << "Tip: Configure a Gemini / OpenAI / Ollama endpoint in Settings -> AI Copilot for full cloud/local LLM generation.";
-    } else {
-        reply << "Ultralight Copilot (Local-First Mode) ready on **" << active_title << "**.\n\n"
-              << "Prompt received: \"" << prompt << "\"\n\n"
-              << "Quick actions available right now:\n"
-              << "• Summarize active tab or inspect DOM\n"
-              << "• Refactor JS/TS/C++ snippets inline\n"
-              << "• Auto-group open tabs into Workspaces (`Ctrl+Shift+P` -> AI Group Tabs)";
-    }
-
-    std::string json = "{\"reply\":\"" + util::EscapeJson(reply.str()) + "\",\"provider\":\"" +
-                       util::EscapeJson(settings_store_->settings().ai_provider) + "\"}";
-    return ultralight::JSValue(json.c_str());
+    auto res = ChromiumImporter::ImportFromBrowser(browser_id, opts, *bookmarks_, *omnibox_, *settings_store_);
+    PushStateToChrome();
+    return ultralight::JSValue(ChromiumImporter::ResultToJson(res).c_str());
 }
 
 ultralight::JSValue UI::JS_GetBuildMatrix(const ultralight::JSObject&, const ultralight::JSArgs&) {

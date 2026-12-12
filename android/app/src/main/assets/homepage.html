@@ -6,530 +6,567 @@
 <title>Ultralight Browser</title>
 <style>
   :root {
-    --bg: #090811;
-    --surface: rgba(20, 18, 34, 0.78);
-    --surface-hover: rgba(31, 27, 54, 0.92);
-    --border: rgba(139, 92, 246, 0.22);
+    --bg: #0c0a1a;
+    --surface: rgba(20, 17, 38, 0.72);
+    --surface-hover: rgba(33, 28, 62, 0.90);
+    --border: rgba(255, 255, 255, 0.08);
+    --border-accent: rgba(139, 92, 246, 0.48);
     --accent: #8b5cf6;
-    --accent-2: #c084fc;
-    --accent-glow: rgba(139, 92, 246, 0.48);
+    --accent-hover: #7c3aed;
+    --accent-soft: rgba(139, 92, 246, 0.16);
     --text: #f8fafc;
-    --muted: #94a3b8;
-    --spring: cubic-bezier(0.22, 1, 0.36, 1);
+    --muted: #9ca3af;
+    --drm: #facc15;
+    --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
   }
   * { box-sizing: border-box; margin: 0; padding: 0; }
   html, body {
     min-height: 100%;
     background:
-      radial-gradient(920px 540px at 50% -6%, rgba(139, 92, 246, 0.30), transparent 68%),
-      radial-gradient(640px 420px at 85% 24%, rgba(236, 72, 153, 0.14), transparent 65%),
-      radial-gradient(560px 420px at 14% 72%, rgba(56, 189, 248, 0.10), transparent 65%),
-      var(--bg);
+      radial-gradient(960px 560px at 50% 8%, rgba(99, 64, 214, 0.36), transparent 68%),
+      radial-gradient(640px 420px at 80% 18%, rgba(139, 92, 246, 0.18), transparent 66%),
+      linear-gradient(180deg, #171036 0%, #0d0a1f 48%, #090814 100%);
     color: var(--text);
-    font-family: "Segoe UI", system-ui, -apple-system, Inter, sans-serif;
-    overflow-x: hidden;
+    font-family: "Inter", "Segoe UI Variable", "Segoe UI", -apple-system, BlinkMacSystemFont, "Roboto", "Helvetica Neue", Arial, sans-serif;
     -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
   }
 
-  /* Smooth startup entrance */
   .page {
-    max-width: 1080px;
+    max-width: 1120px;
     margin: 0 auto;
-    padding: 36px 24px 64px;
-    animation: heroReveal 0.65s var(--spring) both;
+    padding: 26px 28px 56px;
+    animation: pageFadeIn 0.42s var(--ease) both;
   }
-  @keyframes heroReveal {
-    from { opacity: 0; transform: translateY(18px) scale(0.985); }
-    to   { opacity: 1; transform: translateY(0) scale(1); }
+  @keyframes pageFadeIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to   { opacity: 1; transform: translateY(0); }
   }
 
-  /* Top Brand Bar */
-  .topbar {
+  /* Top Navigation Bar (matching clean ultralig.ht identity) */
+  .topnav {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 12px;
-    margin-bottom: 34px;
-    flex-wrap: wrap;
+    gap: 16px;
+    margin-bottom: 52px;
   }
-  .brand-pill {
+  .nav-brand {
     display: inline-flex;
     align-items: center;
-    gap: 10px;
-    padding: 8px 16px;
-    border-radius: 999px;
-    background: var(--surface);
-    border: 1px solid var(--border);
-    backdrop-filter: blur(14px);
+    gap: 9px;
+    font-size: 14.5px;
     font-weight: 700;
-    letter-spacing: 0.2px;
+    color: #fff;
+    text-decoration: none;
     cursor: pointer;
-    transition: transform 0.22s var(--spring), border-color 0.22s, color 0.22s, box-shadow 0.22s;
+    padding: 6px 10px;
+    border-radius: 9px;
+    transition: background-color 0.16s var(--ease), color 0.16s var(--ease);
   }
-  .brand-pill:hover {
-    transform: scale(1.04);
-    border-color: var(--accent);
-    color: var(--accent-2);
-    box-shadow: 0 0 24px var(--accent-glow);
+  .nav-brand:hover {
+    background: var(--accent-soft);
+    color: #c4b5fd;
   }
-  .telemetry-row {
+  .nav-links {
     display: flex;
     align-items: center;
-    gap: 10px;
+    gap: 6px;
     flex-wrap: wrap;
   }
-  .stat-chip {
-    display: inline-flex;
-    align-items: center;
-    gap: 7px;
-    padding: 7px 13px;
-    border-radius: 999px;
-    background: var(--surface);
-    border: 1px solid rgba(255,255,255,0.08);
-    font-size: 12.5px;
-    color: var(--muted);
-    transition: transform 0.22s var(--spring), border-color 0.22s, color 0.22s;
+  .nav-link {
+    background: transparent;
+    border: 1px solid transparent;
+    color: #cbd5e1;
+    font-family: inherit;
+    font-size: 13.5px;
+    font-weight: 500;
+    padding: 7px 14px;
+    border-radius: 9px;
+    cursor: pointer;
+    transition: background-color 0.16s var(--ease), color 0.16s var(--ease), border-color 0.16s var(--ease);
   }
-  .stat-chip:hover {
-    transform: scale(1.045);
-    border-color: var(--accent);
-    color: var(--text);
+  .nav-link:hover {
+    background: var(--accent-soft);
+    border-color: var(--border-accent);
+    color: #ffffff;
   }
-  .dot-live {
-    width: 8px; height: 8px; border-radius: 50%;
-    background: #34d399;
-    box-shadow: 0 0 10px #34d399;
-    animation: pulseDot 2s infinite;
+  .nav-cta {
+    background: rgba(139, 92, 246, 0.16);
+    border: 1px solid rgba(167, 139, 250, 0.42);
+    color: #ede9fe;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    padding: 8px 16px;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: background-color 0.16s var(--ease), border-color 0.16s var(--ease), color 0.16s var(--ease);
   }
-  @keyframes pulseDot {
-    0%,100% { transform: scale(1); opacity: 1; }
-    50% { transform: scale(1.35); opacity: 0.65; }
+  .nav-cta:hover {
+    background: var(--accent);
+    border-color: #a78bfa;
+    color: #ffffff;
   }
 
-  /* Hero Orb & Ultralight Browser Title */
+  /* Hero Section */
   .hero {
     text-align: center;
-    margin-bottom: 30px;
+    margin-bottom: 34px;
   }
   .orb-wrap {
     position: relative;
-    width: 112px;
-    height: 112px;
-    margin: 0 auto 20px;
+    width: 126px;
+    height: 126px;
+    margin: 0 auto 24px;
     cursor: pointer;
-    transition: transform 0.35s var(--spring);
   }
-  .orb-wrap:hover { transform: scale(1.08) rotate(-3deg); }
-  .orb-glow {
+  .orb-aura {
     position: absolute;
-    inset: -14px;
+    inset: -16px;
     border-radius: 50%;
-    background: radial-gradient(circle, rgba(139,92,246,0.68), rgba(192,132,252,0.18) 55%, transparent 72%);
-    filter: blur(12px);
-    animation: orbFloat 4.2s ease-in-out infinite;
+    background: radial-gradient(circle, rgba(139, 92, 246, 0.58) 0%, rgba(99, 102, 241, 0.22) 52%, transparent 72%);
+    animation: auraPulse 4.5s ease-in-out infinite;
   }
-  @keyframes orbFloat {
-    0%,100% { transform: scale(1); opacity: 0.9; }
-    50% { transform: scale(1.10); opacity: 1; }
+  @keyframes auraPulse {
+    0%, 100% { opacity: 0.85; }
+    50%      { opacity: 1; }
   }
-  .orb-core {
+  .orb-sphere {
     position: relative;
-    width: 112px;
-    height: 112px;
+    width: 126px;
+    height: 126px;
     border-radius: 50%;
-    background: radial-gradient(circle at 30% 25%, #e9d5ff 0%, #8b5cf6 46%, #4c1d95 100%);
-    box-shadow: inset 0 0 28px rgba(255,255,255,0.45), 0 0 42px rgba(139,92,246,0.58);
+    background:
+      radial-gradient(circle at 30% 24%, rgba(255,255,255,0.88) 0%, rgba(216,180,254,0.62) 22%, rgba(124,58,237,0.92) 60%, rgba(46,16,101,1) 100%);
+    border: 1px solid rgba(255, 255, 255, 0.34);
+    box-shadow: inset 0 0 26px rgba(255, 255, 255, 0.28), 0 14px 44px rgba(109, 40, 217, 0.55);
     display: flex;
     align-items: center;
     justify-content: center;
-    border: 1px solid rgba(255,255,255,0.35);
+    transition: box-shadow 0.2s var(--ease);
   }
-  .hero h1 {
-    font-size: clamp(32px, 5vw, 52px);
-    font-weight: 800;
-    letter-spacing: -0.03em;
-    background: linear-gradient(135deg, #ffffff 20%, #ddd6fe 62%, #a78bfa 100%);
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-    margin-bottom: 10px;
-  }
-  .hero p {
-    font-size: 16px;
-    color: var(--muted);
-    max-width: 650px;
-    margin: 0 auto;
-    line-height: 1.5;
+  .orb-wrap:hover .orb-sphere {
+    box-shadow: inset 0 0 30px rgba(255, 255, 255, 0.42), 0 18px 54px rgba(139, 92, 246, 0.72);
   }
 
-  /* Wide Prominent Search Area — Placed ABOVE Features Info! */
-  .search-section {
-    max-width: 860px;
-    margin: 28px auto 36px;
+  .hero h1 {
+    font-size: clamp(34px, 4.6vw, 48px);
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    color: #ffffff;
+    margin-bottom: 10px;
+  }
+  .hero-sub {
+    font-size: 17px;
+    font-weight: 400;
+    color: #c4b5fd;
+    letter-spacing: 0.01em;
+  }
+
+  /* Crisp Wide Search Bar */
+  .search-wrap {
+    max-width: 740px;
+    margin: 34px auto 18px;
     position: relative;
   }
-  .search-box {
+  .search-bar {
     display: flex;
     align-items: center;
     gap: 10px;
-    padding: 10px 14px;
-    border-radius: 20px;
-    background: rgba(18, 16, 32, 0.92);
-    border: 1.5px solid rgba(139, 92, 246, 0.36);
-    box-shadow: 0 18px 50px rgba(0, 0, 0, 0.45), 0 0 0 0 rgba(139,92,246,0);
-    backdrop-filter: blur(18px);
-    transition: border-color 0.25s var(--spring), box-shadow 0.25s var(--spring), transform 0.25s var(--spring);
+    height: 58px;
+    padding: 0 8px 0 10px;
+    border-radius: 16px;
+    background: rgba(14, 12, 28, 0.88);
+    border: 1px solid rgba(139, 92, 246, 0.34);
+    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.42);
+    transition: border-color 0.18s var(--ease), box-shadow 0.18s var(--ease);
   }
-  .search-box:focus-within {
+  .search-bar:focus-within {
     border-color: var(--accent);
-    box-shadow: 0 20px 60px rgba(0,0,0,0.55), 0 0 32px rgba(139, 92, 246, 0.36);
-    transform: translateY(-2px);
+    box-shadow: 0 18px 46px rgba(0, 0, 0, 0.52), 0 0 0 3px rgba(139, 92, 246, 0.18);
+  }
+  .engine-box {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.09);
+    border-radius: 10px;
+    padding: 0 10px;
+    height: 38px;
+    transition: background-color 0.16s var(--ease), border-color 0.16s var(--ease);
+  }
+  .engine-box:hover {
+    background: var(--accent-soft);
+    border-color: var(--border-accent);
+  }
+  .engine-dot {
+    width: 8px; height: 8px; border-radius: 50%;
+    background: #60a5fa;
+    flex-shrink: 0;
   }
   .engine-select {
-    background: rgba(139, 92, 246, 0.16);
-    color: #e9d5ff;
-    border: 1px solid rgba(139, 92, 246, 0.40);
-    border-radius: 12px;
-    padding: 10px 12px;
-    font-size: 13.5px;
-    font-weight: 600;
-    cursor: pointer;
-    outline: none;
-    transition: transform 0.2s var(--spring), background 0.2s, border-color 0.2s;
-  }
-  .engine-select:hover {
-    transform: scale(1.04);
-    background: var(--accent);
-    color: #fff;
-    border-color: var(--accent-2);
-  }
-  .engine-select option {
-    background: #141224;
-    color: #f8fafc;
-  }
-  .search-input {
-    flex: 1;
     background: transparent;
     border: none;
     outline: none;
-    color: var(--text);
-    font-size: 17px;
-    padding: 10px 8px;
+    color: #f8fafc;
+    font-family: inherit;
+    font-size: 13.5px;
+    font-weight: 600;
+    cursor: pointer;
+    padding-right: 4px;
+  }
+  .engine-select option { background: #141128; color: #f8fafc; }
+
+  .search-icon {
+    color: #64748b;
+    flex-shrink: 0;
+    margin-left: 4px;
+  }
+  .search-input {
+    flex: 1;
+    min-width: 0;
+    background: transparent;
+    border: none;
+    outline: none;
+    color: #ffffff;
+    font-family: inherit;
+    font-size: 15px;
+    font-weight: 400;
   }
   .search-input::placeholder { color: #7c85a2; }
-  .search-go {
-    background: linear-gradient(135deg, var(--accent), #a855f7);
-    color: #fff;
-    border: none;
-    border-radius: 14px;
-    padding: 11px 22px;
-    font-size: 14.5px;
-    font-weight: 700;
-    cursor: pointer;
-    box-shadow: 0 6px 22px rgba(139, 92, 246, 0.42);
-    transition: transform 0.2s var(--spring), box-shadow 0.2s, filter 0.2s;
-  }
-  .search-go:hover {
-    transform: scale(1.055);
-    filter: brightness(1.12);
-    box-shadow: 0 10px 30px rgba(139, 92, 246, 0.65);
-  }
-  .search-go:active { transform: scale(0.97); }
 
-  /* Real-time Homepage Suggestions Dropdown */
-  .sugg-list {
+  .search-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    height: 42px;
+    padding: 0 20px;
+    border-radius: 11px;
+    border: none;
+    background: var(--accent);
+    color: #ffffff;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: background-color 0.16s var(--ease), transform 0.16s var(--ease);
+  }
+  .search-btn:hover {
+    background: var(--accent-hover);
+  }
+  .search-btn:active {
+    transform: translateY(1px);
+  }
+
+  /* Autocomplete Dropdown */
+  .sugg-box {
     position: absolute;
-    top: calc(100% + 10px);
+    top: calc(100% + 8px);
     left: 0; right: 0;
-    background: rgba(16, 14, 28, 0.97);
-    border: 1px solid rgba(139, 92, 246, 0.35);
-    border-radius: 16px;
-    padding: 8px;
-    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.68);
-    backdrop-filter: blur(20px);
-    z-index: 40;
+    background: #141126;
+    border: 1px solid var(--border-accent);
+    border-radius: 14px;
+    padding: 6px;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65);
     display: none;
-    animation: dropRoll 0.22s var(--spring) both;
+    z-index: 30;
+    animation: dropIn 0.16s var(--ease) both;
   }
-  .sugg-list.open { display: block; }
-  @keyframes dropRoll {
-    from { opacity: 0; transform: translateY(-8px) scaleY(0.95); }
-    to   { opacity: 1; transform: translateY(0) scaleY(1); }
+  .sugg-box.open { display: block; }
+  @keyframes dropIn {
+    from { opacity: 0; transform: translateY(-6px); }
+    to   { opacity: 1; transform: translateY(0); }
   }
-  .sugg-item {
+  .sugg-row {
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 12px;
-    padding: 10px 14px;
-    border-radius: 11px;
+    padding: 9px 12px;
+    border-radius: 9px;
     cursor: pointer;
-    transition: background 0.16s, transform 0.16s var(--spring), color 0.16s;
+    transition: background-color 0.14s ease;
   }
-  .sugg-item:hover, .sugg-item.active {
-    background: rgba(139, 92, 246, 0.24);
-    transform: translateX(4px) scale(1.01);
-    color: #fff;
+  .sugg-row:hover {
+    background: var(--accent-soft);
   }
-  .sugg-badge {
+  .sugg-tag {
     font-size: 11px;
-    font-weight: 700;
-    padding: 3px 8px;
-    border-radius: 999px;
-    background: rgba(139,92,246,0.22);
+    font-weight: 600;
     color: #c4b5fd;
+    background: rgba(139, 92, 246, 0.18);
+    padding: 2px 8px;
+    border-radius: 6px;
     text-transform: uppercase;
   }
 
-  /* Quick Engine Chips */
-  .engine-pills {
+  /* Spec Ribbon */
+  .spec-line {
+    text-align: center;
+    font-size: 12.5px;
+    color: #9ca3af;
+    margin-bottom: 34px;
+    letter-spacing: 0.01em;
+  }
+  .spec-line strong { color: #e2e8f0; font-weight: 600; }
+
+  /* 5 Sleek Quick-Access Cards (Google Search, YouTube 4K [DRM], Netflix HDR [DRM], Privacy & VPN, Import / Blueprint) */
+  .cards-grid {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 14px;
+    max-width: 960px;
+    margin: 0 auto;
+  }
+  .quick-card {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 18px;
+    padding: 18px 16px;
+    border-radius: 14px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    cursor: pointer;
+    text-align: left;
+    color: var(--text);
+    transition: background-color 0.18s var(--ease), border-color 0.18s var(--ease), transform 0.18s var(--ease);
+  }
+  .quick-card:hover {
+    background: var(--surface-hover);
+    border-color: var(--accent);
+    transform: translateY(-2px);
+  }
+  .quick-card.drm-card:hover {
+    border-color: rgba(250, 204, 21, 0.65);
+  }
+  .card-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .card-icon {
+    width: 34px; height: 34px;
+    border-radius: 9px;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.07);
     display: flex;
     align-items: center;
     justify-content: center;
-    gap: 8px;
-    margin-top: 14px;
+    color: #c4b5fd;
+    transition: background-color 0.16s var(--ease), color 0.16s var(--ease);
+  }
+  .quick-card:hover .card-icon {
+    background: var(--accent-soft);
+    color: #ffffff;
+  }
+  .quick-card.drm-card .card-icon {
+    color: var(--drm);
+    background: rgba(250, 204, 21, 0.10);
+  }
+  .drm-pill {
+    font-size: 10px;
+    font-weight: 700;
+    color: var(--drm);
+    background: rgba(250, 204, 21, 0.12);
+    border: 1px solid rgba(250, 204, 21, 0.36);
+    padding: 2px 6px;
+    border-radius: 5px;
+    letter-spacing: 0.03em;
+  }
+  .card-title {
+    font-size: 14px;
+    font-weight: 700;
+    color: #ffffff;
+    margin-bottom: 3px;
+  }
+  .card-sub {
+    font-size: 12px;
+    color: var(--muted);
+  }
+
+  .footer-meta {
+    margin-top: 38px;
+    text-align: center;
+    font-size: 12px;
+    color: #64748b;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
     flex-wrap: wrap;
   }
-  .pill-btn {
-    padding: 6px 13px;
-    border-radius: 999px;
-    border: 1px solid rgba(255,255,255,0.09);
-    background: rgba(255,255,255,0.03);
-    color: var(--muted);
-    font-size: 12.5px;
-    font-weight: 600;
-    cursor: pointer;
-    transition: transform 0.2s var(--spring), background 0.2s, color 0.2s, border-color 0.2s;
-  }
-  .pill-btn:hover, .pill-btn.active {
-    transform: scale(1.055);
-    background: rgba(139, 92, 246, 0.26);
-    border-color: var(--accent);
-    color: #fff;
-  }
+  .footer-meta span { display: inline-flex; align-items: center; gap: 6px; }
+  .live-dot { width: 7px; height: 7px; border-radius: 50%; background: #34d399; }
 
-  /* Speed Dial */
-  .speed-dial {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(126px, 1fr));
-    gap: 12px;
-    max-width: 860px;
-    margin: 0 auto 38px;
+  @media (max-width: 860px) {
+    .cards-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .topnav { margin-bottom: 28px; }
+    .nav-links { display: none; }
   }
-  .dial-card {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 8px;
-    padding: 15px 10px;
-    border-radius: 16px;
-    background: var(--surface);
-    border: 1px solid rgba(255,255,255,0.07);
-    color: var(--text);
-    text-decoration: none;
-    cursor: pointer;
-    transition: transform 0.24s var(--spring), border-color 0.24s, background 0.24s, box-shadow 0.24s, color 0.24s;
-  }
-  .dial-card:hover {
-    transform: translateY(-4px) scale(1.045);
-    border-color: var(--accent);
-    background: rgba(139, 92, 246, 0.18);
-    box-shadow: 0 12px 30px rgba(139, 92, 246, 0.24);
-    color: #e9d5ff;
-  }
-  .dial-icon {
-    width: 38px; height: 38px; border-radius: 12px;
-    display: flex; align-items: center; justify-content: center;
-    background: rgba(139,92,246,0.18);
-    font-size: 18px;
-  }
-  .dial-name { font-size: 13px; font-weight: 600; }
-  .drm-tag {
-    font-size: 10px;
-    font-weight: 800;
-    color: #facc15;
-    background: rgba(250, 204, 21, 0.15);
-    border: 1px solid rgba(250, 204, 21, 0.45);
-    padding: 1px 6px;
-    border-radius: 6px;
-  }
-
-  /* Features Showcase BELOW Search Area */
-  .features-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
-    gap: 16px;
-  }
-  .feature-card {
-    padding: 20px;
-    border-radius: 18px;
-    background: var(--surface);
-    border: 1px solid rgba(255,255,255,0.07);
-    backdrop-filter: blur(12px);
-    transition: transform 0.26s var(--spring), border-color 0.26s, background 0.26s, box-shadow 0.26s;
-  }
-  .feature-card:hover {
-    transform: translateY(-4px) scale(1.025);
-    border-color: var(--accent);
-    background: var(--surface-hover);
-    box-shadow: 0 14px 36px rgba(139, 92, 246, 0.20);
-  }
-  .feature-card h3 {
-    font-size: 15.5px;
-    margin-bottom: 6px;
-    color: #fff;
-  }
-  .feature-card p {
-    font-size: 13px;
-    line-height: 1.5;
-    color: var(--muted);
-  }
-
-  .shortcut-hint {
-    text-align: center;
-    margin-top: 28px;
-    font-size: 12.5px;
-    color: var(--muted);
-  }
-  kbd {
-    background: rgba(139,92,246,0.20);
-    border: 1px solid rgba(139,92,246,0.4);
-    border-radius: 6px;
-    padding: 2px 7px;
-    color: #e9d5ff;
-    font-family: ui-monospace, Consolas, monospace;
-    font-size: 11.5px;
-  }
-
-  @media (max-width: 680px) {
-    .page { padding: 18px 14px 48px; }
-    .search-box { flex-wrap: wrap; border-radius: 16px; }
-    .engine-select { width: 100%; }
-    .search-go { width: 100%; }
+  @media (max-width: 520px) {
+    .page { padding: 16px 14px 40px; }
+    .cards-grid { grid-template-columns: 1fr; }
+    .search-bar { height: auto; flex-wrap: wrap; padding: 10px; }
+    .engine-box, .search-btn { width: 100%; justify-content: center; }
   }
 </style>
 </head>
 <body>
   <div class="page">
-    <div class="topbar">
-      <div class="brand-pill" onclick="go('https://ultralig.ht/')">
-        <span style="color:#c084fc">⚡</span>
+    <!-- Top Nav Bar -->
+    <header class="topnav">
+      <div class="nav-brand" onclick="go('https://ultralig.ht/')">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="#a78bfa"><path d="M13 2L4 14h7l-1 8 10-12h-7l0-8z"/></svg>
         <span>Ultralight Browser</span>
-        <span style="font-size:11px;padding:2px 7px;border-radius:999px;background:rgba(139,92,246,0.28);color:#e9d5ff">v3.0.1</span>
       </div>
-      <div class="telemetry-row">
-        <div class="stat-chip"><span class="dot-live"></span><span id="stat-engine">Pure-GPU · Zero Chromium</span></div>
-        <div class="stat-chip">RAM: <strong id="stat-ram" style="color:#e9d5ff">-- MB</strong></div>
-        <div class="stat-chip">Blocked: <strong id="stat-blocked" style="color:#34d399">0</strong></div>
-      </div>
-    </div>
+      <nav class="nav-links">
+        <button class="nav-link" onclick="go('https://ultralig.ht/')">Develop</button>
+        <button class="nav-link" onclick="openPanel('extensions')">Extensions</button>
+        <button class="nav-link" onclick="openPanel('privacy')">Privacy</button>
+        <button class="nav-link" onclick="openPanel('settings')">Keymaps</button>
+        <button class="nav-link" onclick="openPanel('import')">Import Chrome</button>
+      </nav>
+      <button class="nav-cta" onclick="go('https://github.com/ovsky/Ultralight-Browser-v3')">C++20 Source</button>
+    </header>
 
-    <div class="hero">
+    <!-- Hero Orb & Title -->
+    <section class="hero">
       <div class="orb-wrap" onclick="document.getElementById('q').focus()">
-        <div class="orb-glow"></div>
-        <div class="orb-core">
-          <svg width="52" height="52" viewBox="0 0 24 24" fill="none">
-            <path d="M13 2L4 14h7l-1 8 10-12h-7l0-8z" fill="#ffffff" stroke="#ede9fe" stroke-width="1.2" stroke-linejoin="round"/>
+        <div class="orb-aura"></div>
+        <div class="orb-sphere">
+          <svg width="58" height="58" viewBox="0 0 24 24" fill="none">
+            <path d="M13.2 2L4.5 13.6h6.4L9.8 22l9.7-12.2h-6.4L13.2 2z" fill="#1e1145" stroke="#ede9fe" stroke-width="1.35" stroke-linejoin="round"/>
           </svg>
         </div>
       </div>
       <h1>Ultralight Browser</h1>
-      <p>Universal pure-GPU native browser. Extreme speed, ultra-low memory, stabilized <span class="drm-tag">[DRM]</span> streaming, AI workspaces, and zero Chromium bloat.</p>
-    </div>
+      <p class="hero-sub">Universal, Pure-GPU HTML Renderer</p>
+    </section>
 
-    <!-- Wide Selectable Search Bar ABOVE Features -->
-    <div class="search-section">
-      <form class="search-box" id="search-form" autocomplete="off">
-        <select id="engine" class="engine-select" aria-label="Search Engine">
-          <option value="google" selected>Google (Default)</option>
-          <option value="duckduckgo">DuckDuckGo</option>
-          <option value="bing">Bing</option>
-          <option value="brave">Brave Search</option>
-          <option value="perplexity">Perplexity AI</option>
-          <option value="youtube">YouTube</option>
-          <option value="github">GitHub</option>
-        </select>
-        <input id="q" class="search-input" type="text" placeholder="Search the web, type a URL, math (=24*7), or bang (!gh, !yt)..." autofocus />
-        <button class="search-go" type="submit">Search</button>
+    <!-- Sleek Wide Search Area -->
+    <section class="search-wrap">
+      <form class="search-bar" id="search-form" autocomplete="off">
+        <div class="engine-box">
+          <span class="engine-dot" id="eng-dot"></span>
+          <select id="engine" class="engine-select" aria-label="Search Engine">
+            <option value="google" selected>Google</option>
+            <option value="duckduckgo">DuckDuckGo</option>
+            <option value="bing">Bing</option>
+            <option value="brave">Brave</option>
+            <option value="youtube">YouTube</option>
+            <option value="github">GitHub</option>
+          </select>
+        </div>
+        <svg class="search-icon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+          <circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/>
+        </svg>
+        <input id="q" class="search-input" type="text" placeholder="Search with Google or enter address..." autofocus />
+        <button class="search-btn" type="submit">
+          <span>Search</span>
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M5 12h14"/><path d="M13 6l6 6-6 6"/>
+          </svg>
+        </button>
       </form>
-      <div id="sugg" class="sugg-list"></div>
-      <div class="engine-pills">
-        <button class="pill-btn active" data-eng="google">Google</button>
-        <button class="pill-btn" data-eng="duckduckgo">DuckDuckGo</button>
-        <button class="pill-btn" data-eng="brave">Brave</button>
-        <button class="pill-btn" data-eng="perplexity">Perplexity</button>
-        <button class="pill-btn" data-eng="youtube">YouTube</button>
-        <button class="pill-btn" data-eng="github">GitHub</button>
-      </div>
+      <div id="sugg" class="sugg-box"></div>
+    </section>
+
+    <div class="spec-line">
+      <strong>Pure-GPU Ultralight SDK</strong> &nbsp;·&nbsp; Native x64 &amp; ARM64 &nbsp;·&nbsp; Isolated [DRM] Media &nbsp;·&nbsp; Zero-Chromium · Open Source
     </div>
 
-    <!-- Speed Dial -->
-    <div class="speed-dial">
-      <div class="dial-card" onclick="go('https://www.google.com/')">
-        <div class="dial-icon">G</div>
-        <div class="dial-name">Google</div>
-      </div>
-      <div class="dial-card" onclick="go('https://www.youtube.com/')">
-        <div class="dial-icon">▶</div>
-        <div class="dial-name">YouTube <span class="drm-tag">DRM</span></div>
-      </div>
-      <div class="dial-card" onclick="go('https://www.netflix.com/')">
-        <div class="dial-icon">N</div>
-        <div class="dial-name">Netflix <span class="drm-tag">DRM</span></div>
-      </div>
-      <div class="dial-card" onclick="go('https://github.com/ovsky/Ultralight-WebBrowser')">
-        <div class="dial-icon">⌘</div>
-        <div class="dial-name">GitHub</div>
-      </div>
-      <div class="dial-card" onclick="go('https://ultralig.ht/')">
-        <div class="dial-icon">⚡</div>
-        <div class="dial-name">Ultralight SDK</div>
-      </div>
-      <div class="dial-card" onclick="go('https://dribbble.com/')">
-        <div class="dial-icon">✦</div>
-        <div class="dial-name">Dribbble</div>
-      </div>
-    </div>
+    <!-- 5 Quick-Access Cards matching reference layout -->
+    <section class="cards-grid">
+      <button class="quick-card" onclick="go('https://www.google.com/')">
+        <div class="card-top">
+          <div class="card-icon">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>
+          </div>
+        </div>
+        <div>
+          <div class="card-title">Google Search</div>
+          <div class="card-sub">Default search</div>
+        </div>
+      </button>
 
-    <!-- Features Showcase BELOW Search Bar -->
-    <div class="features-grid">
-      <div class="feature-card">
-        <h3>⚡ Pure-GPU Native Core</h3>
-        <p>Written in C++20 on Ultralight 1.4 with 120Hz smooth scrolling, lazy memory recycling, and automatic inactive tab hibernation.</p>
-      </div>
-      <div class="feature-card">
-        <h3>🎬 Stabilized Zero-Overhead DRM</h3>
-        <p>Hardware-protected playback for YouTube, Netflix, and Spotify via isolated child-HWND OS WebView with zero background footprint.</p>
-      </div>
-      <div class="feature-card">
-        <h3>🛡️ Privacy Shield & Built-in VPN</h3>
-        <p>O(1) hash-set ad/tracker blocking with live Privacy Dashboard telemetry, DoH encryption, and one-click WireGuard VPN tunnel.</p>
-      </div>
-      <div class="feature-card">
-        <h3>⌘ Power Suite & AI Copilot</h3>
-        <p>VS Code Command Palette, native Terminal panel, AI smart tab workspaces, Split View, and sandboxed Extension Marketplace.</p>
-      </div>
-    </div>
+      <button class="quick-card drm-card" onclick="go('https://www.youtube.com/')">
+        <div class="card-top">
+          <div class="card-icon">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+          </div>
+          <span class="drm-pill">[DRM]</span>
+        </div>
+        <div>
+          <div class="card-title">YouTube 4K</div>
+          <div class="card-sub">Isolated media host</div>
+        </div>
+      </button>
 
-    <div class="shortcut-hint">
-      Press <kbd>Ctrl+Shift+P</kbd> or <kbd>Ctrl+K</kbd> for Command Palette · Type <kbd>build</kbd> for Multiplatform Build Window · <kbd>Ctrl+~</kbd> for Terminal
-    </div>
+      <button class="quick-card drm-card" onclick="go('https://www.netflix.com/')">
+        <div class="card-top">
+          <div class="card-icon">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+          </div>
+          <span class="drm-pill">[DRM]</span>
+        </div>
+        <div>
+          <div class="card-title">Netflix HDR</div>
+          <div class="card-sub">PlayReady DRM</div>
+        </div>
+      </button>
+
+      <button class="quick-card" onclick="openPanel('privacy')">
+        <div class="card-top">
+          <div class="card-icon">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 3l7 3v6c0 5-3.2 8.4-7 9.6C8.2 20.4 5 17 5 12V6l7-3z"/></svg>
+          </div>
+        </div>
+        <div>
+          <div class="card-title">Privacy &amp; VPN</div>
+          <div class="card-sub">Trackers &amp; WireGuard</div>
+        </div>
+      </button>
+
+      <button class="quick-card" onclick="openPanel('import')">
+        <div class="card-top">
+          <div class="card-icon">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M4 20h16"/></svg>
+          </div>
+        </div>
+        <div>
+          <div class="card-title">Import Browser</div>
+          <div class="card-sub">Chrome · Edge · Brave</div>
+        </div>
+      </button>
+    </section>
+
+    <footer class="footer-meta">
+      <span><span class="live-dot"></span>Ultralight Browser v3.0.2</span>
+      <span>RAM: <strong id="ram-val" style="color:#cbd5e1">-- MB</strong></span>
+      <span>Trackers Blocked: <strong id="blk-val" style="color:#34d399">0</strong></span>
+      <span>Command Palette: <strong style="color:#c4b5fd">Ctrl+Shift+P</strong></span>
+    </footer>
   </div>
 
 <script>
   const engineEl = document.getElementById('engine');
   const inputEl = document.getElementById('q');
   const suggEl = document.getElementById('sugg');
-  const pills = document.querySelectorAll('.pill-btn');
+  const dotEl = document.getElementById('eng-dot');
+  const engineColors = { google: '#60a5fa', duckduckgo: '#fb923c', bing: '#38bdf8', brave: '#f97316', youtube: '#ef4444', github: '#e2e8f0' };
 
-  function setEngine(eng) {
-    engineEl.value = eng;
-    pills.forEach(p => p.classList.toggle('active', p.dataset.eng === eng));
-    if (window.ulbHome && window.ulbHome.updateSetting) {
-      window.ulbHome.updateSetting('default_search_engine', eng);
-    }
+  function updateEngineUI() {
+    const val = engineEl.value;
+    dotEl.style.background = engineColors[val] || '#60a5fa';
+    const label = engineEl.options[engineEl.selectedIndex].text;
+    inputEl.placeholder = `Search with ${label} or enter address...`;
+    if (window.ulbHome && ulbHome.updateSetting) ulbHome.updateSetting('default_search_engine', val);
   }
-  pills.forEach(p => p.addEventListener('click', () => setEngine(p.dataset.eng)));
-  engineEl.addEventListener('change', () => setEngine(engineEl.value));
+  engineEl.addEventListener('change', updateEngineUI);
 
   function buildSearchUrl(q, eng) {
     const e = encodeURIComponent(q);
@@ -537,68 +574,68 @@
       case 'duckduckgo': return 'https://duckduckgo.com/?q=' + e;
       case 'bing': return 'https://www.bing.com/search?q=' + e;
       case 'brave': return 'https://search.brave.com/search?q=' + e;
-      case 'perplexity': return 'https://www.perplexity.ai/search?q=' + e;
       case 'youtube': return 'https://www.youtube.com/results?search_query=' + e;
       case 'github': return 'https://github.com/search?q=' + e;
       default: return 'https://www.google.com/search?q=' + e;
     }
   }
 
-  function go(target) {
-    if (window.ulbHome && window.ulbHome.navigate) {
-      window.ulbHome.navigate(target);
-    } else {
-      window.location.href = target;
-    }
+  function go(url) {
+    if (window.ulbHome && ulbHome.navigate) ulbHome.navigate(url);
+    else window.location.href = url;
+  }
+
+  function openPanel(name) {
+    if (window.ulbHome && ulbHome.openPanel) ulbHome.openPanel(name);
   }
 
   document.getElementById('search-form').addEventListener('submit', (e) => {
     e.preventDefault();
     const raw = inputEl.value.trim();
     if (!raw) return;
-    const looksUrl = /^(https?:\/\/|localhost[:/]|[^\s]+\.[a-z]{2,})/i.test(raw) || raw.startsWith('!');
-    go(looksUrl ? raw : buildSearchUrl(raw, engineEl.value));
+    const isUrl = /^(https?:\/\/|localhost[:/]|[^\s]+\.[a-z]{2,})/i.test(raw) || raw.startsWith('!');
+    go(isUrl ? raw : buildSearchUrl(raw, engineEl.value));
   });
 
   inputEl.addEventListener('input', () => {
     const val = inputEl.value.trim();
-    if (!val || !window.ulbHome || !window.ulbHome.getSuggestions) {
+    if (!val || !window.ulbHome || !ulbHome.getSuggestions) {
       suggEl.classList.remove('open');
       return;
     }
     try {
-      const items = JSON.parse(window.ulbHome.getSuggestions(val));
+      const items = JSON.parse(ulbHome.getSuggestions(val));
       if (!items.length) { suggEl.classList.remove('open'); return; }
-      suggEl.innerHTML = items.map(it =>
-        `<div class="sugg-item" data-url="${encodeURIComponent(it.url)}">
-          <div>
-            <div style="font-weight:600;font-size:14px">${it.title.replace(/</g,'&lt;')}</div>
+      suggEl.innerHTML = items.map(it => `
+        <div class="sugg-row" data-url="${encodeURIComponent(it.url)}">
+          <div style="min-width:0">
+            <div style="font-size:13.5px;font-weight:600;color:#fff">${it.title.replace(/</g,'&lt;')}</div>
             <div style="font-size:12px;color:#94a3b8">${(it.subtitle || it.url).replace(/</g,'&lt;')}</div>
           </div>
-          <span class="sugg-badge">${it.kind}</span>
-        </div>`
-      ).join('');
-      suggEl.querySelectorAll('.sugg-item').forEach(el => {
-        el.addEventListener('click', () => go(decodeURIComponent(el.dataset.url)));
+          <span class="sugg-tag">${it.kind}</span>
+        </div>
+      `).join('');
+      suggEl.querySelectorAll('.sugg-row').forEach(r => {
+        r.onclick = () => go(decodeURIComponent(r.dataset.url));
       });
       suggEl.classList.add('open');
     } catch (_) {}
   });
 
   document.addEventListener('click', (e) => {
-    if (!e.target.closest('.search-section')) suggEl.classList.remove('open');
+    if (!e.target.closest('.search-wrap')) suggEl.classList.remove('open');
   });
 
-  function refreshStats() {
-    if (!window.ulbHome || !window.ulbHome.getTelemetry) return;
+  function pollStats() {
+    if (!window.ulbHome || !ulbHome.getTelemetry) return;
     try {
-      const t = JSON.parse(window.ulbHome.getTelemetry());
-      document.getElementById('stat-ram').textContent = (t.memoryMB || 38) + ' MB';
-      document.getElementById('stat-blocked').textContent = t.blockedCount || 0;
+      const t = JSON.parse(ulbHome.getTelemetry());
+      document.getElementById('ram-val').textContent = (t.memoryMB || 0) + ' MB';
+      document.getElementById('blk-val').textContent = t.blockedCount || 0;
     } catch (_) {}
   }
-  setTimeout(refreshStats, 150);
-  setInterval(refreshStats, 3000);
+  setTimeout(pollStats, 200);
+  setInterval(pollStats, 4000);
 </script>
 </body>
 </html>

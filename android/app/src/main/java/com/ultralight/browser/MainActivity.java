@@ -230,7 +230,7 @@ public class MainActivity extends Activity {
             }
             @JavascriptInterface
             public String getTelemetry() {
-                return "{\"memoryMB\":42,\"blockedCount\":" + blockedCount.get() + ",\"version\":\"3.0.1\"}";
+                return "{\"memoryMB\":42,\"blockedCount\":" + blockedCount.get() + ",\"version\":\"3.0.2\"}";
             }
         }, "ulbHome");
 
@@ -422,21 +422,21 @@ public class MainActivity extends Activity {
         EditText input = new EditText(this);
         input.setHint("Type command (type 'build' for Multiplatform Build Window)...");
         new AlertDialog.Builder(this)
-                .setTitle("⌘ Ultralight Command Palette (v3.0.1)")
+                .setTitle("Command Palette (v3.0.2)")
                 .setView(input)
                 .setPositiveButton("Run", (d, w) -> {
                     String cmd = input.getText().toString().trim().toLowerCase();
                     if (cmd.contains("build")) {
                         new AlertDialog.Builder(this)
-                                .setTitle("🚀 Build Window — v3.0.1")
+                                .setTitle("Build Window — v3.0.2")
                                 .setMessage("Multiplatform Releases Ready:\n" +
                                         "• Windows x64 / ARM64 (.exe + .zip)\n" +
                                         "• Linux x64 / ARM64 (.tar.gz + .deb)\n" +
                                         "• macOS x64 / ARM64 (.tar.gz)\n" +
                                         "• Android Universal APK (ARM64 + x86_64)\n\n" +
-                                        "Download from github.com/ovsky/Ultralight-Browser-v3/releases/tag/v3.0.1")
+                                        "Download from github.com/ovsky/Ultralight-Browser-v3/releases/tag/v3.0.2")
                                 .setPositiveButton("Open Releases", (d2, w2) ->
-                                        navigateCurrent("https://github.com/ovsky/Ultralight-Browser-v3/releases/tag/v3.0.1"))
+                                        navigateCurrent("https://github.com/ovsky/Ultralight-Browser-v3/releases/tag/v3.0.2"))
                                 .setNegativeButton("Close", null)
                                 .show();
                     } else if (cmd.contains("split")) {
