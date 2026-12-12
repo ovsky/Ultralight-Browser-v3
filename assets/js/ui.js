@@ -3,7 +3,7 @@
   let state = {
     activeTabId: 0,
     splitViewActive: false,
-    version: '3.0.2',
+    version: '3.0.3',
     tabs: [],
     workspaces: { active: 'ws-focus', workspaces: [] },
     telemetry: { memoryMB: 0, blockedCount: 0, vpnConnected: false },
@@ -293,7 +293,7 @@
     if (q.includes('build')) {
       list.unshift({
         id: 'open-build-window',
-        label: 'Build Window: Multiplatform Build & Package Downloader (v3.0.2)',
+        label: 'Build Window: Multiplatform Build & Package Downloader (v3.0.3)',
         kbd: 'BUILD',
         run: () => openBuildWindow()
       });

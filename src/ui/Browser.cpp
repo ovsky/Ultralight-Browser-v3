@@ -1,6 +1,7 @@
 #include "ui/Browser.h"
 #include "ui/UI.h"
 #include "net/AdBlocker.h"
+#include "core/Utils.h"
 #include "core/Version.h"
 #include "resource.h"
 
@@ -14,10 +15,14 @@
 namespace ulb {
 
 Browser::Browser() {
+    auto exe_dir = util::GetExecutableDir();
+    auto assets_dir = exe_dir / "assets";
+    std::string assets_path = assets_dir.string();
+
     ultralight::Settings app_settings;
     app_settings.developer_name = "Ultralight Browser Open Source";
     app_settings.app_name = "UltralightBrowserV3";
-    app_settings.file_system_path = "./assets";
+    app_settings.file_system_path = assets_path.c_str();
     app_settings.force_cpu_renderer = false;
 
     ultralight::Config config;
@@ -77,8 +82,8 @@ Browser::Browser() {
 #endif
 
     adblocker_ = std::make_unique<AdBlocker>();
-    adblocker_->LoadBlocklist("assets/data/blocklist.txt", "ad");
-    adblocker_->LoadDirectory("assets/filters");
+    adblocker_->LoadBlocklist((assets_dir / "data" / "blocklist.txt").string(), "ad");
+    adblocker_->LoadDirectory((assets_dir / "filters").string());
 
     ui_ = std::make_unique<UI>(window_, adblocker_.get());
     window_->set_listener(ui_.get());

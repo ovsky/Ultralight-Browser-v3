@@ -49,7 +49,7 @@ UI::UI(ultralight::RefPtr<ultralight::Window> window, AdBlocker* adblocker)
     terminal_ = std::make_unique<TerminalRunner>();
     build_manager_ = std::make_unique<BuildManager>();
 
-    drm_settings_ = std::make_unique<drm::DRMSettings>("assets/data/drm_sites.json");
+    drm_settings_ = std::make_unique<drm::DRMSettings>(util::GetExecutableDir() / "assets" / "data" / "drm_sites.json");
     drm_settings_->Load();
     drm_settings_->SetEnabled(settings_store_->settings().enable_drm_webview);
     drm_manager_ = std::make_unique<drm::DRMWebViewManager>(drm_settings_.get());
